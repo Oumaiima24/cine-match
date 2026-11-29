@@ -6,12 +6,12 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
   {
-    path: '',
-    redirectTo: 'home',
-    pathMatch: 'full',
-  },
-  {
     path: 'register',
     loadComponent: () => import('./auth/register/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: '',
+    redirectTo: 'register',
+    pathMatch: 'full',
   },
 ];
