@@ -1,0 +1,54 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Inscription</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="photo-zone">
+    <ion-avatar class="avatar" (click)="takePhoto()">
+      @if (photo) {
+        <img [src]="photo" alt="Photo de profil" />
+      } @else {
+        <div class="placeholder">Photo</div>
+      }
+    </ion-avatar>
+    <ion-button fill="outline" size="small" (click)="takePhoto()">
+      Prendre une photo
+    </ion-button>
+  </div>
+
+  <ion-item>
+    <ion-input label="Nom" labelPlacement="floating" [(ngModel)]="nom"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Prénom" labelPlacement="floating" [(ngModel)]="prenom"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Âge" labelPlacement="floating" type="number" [(ngModel)]="age"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="E-mail" labelPlacement="floating" type="email" [(ngModel)]="email"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Mot de passe" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+  </ion-item>
+
+  @if (errorMessage) {
+    <ion-text color="danger">
+      <p>{{ errorMessage }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" (click)="onRegister()" [disabled]="loading">
+    @if (loading) {
+      <ion-spinner name="dots"></ion-spinner>
+    } @else {
+      S'inscrire
+    }
+  </ion-button>
+
+  <p class="ion-text-center">
+    Déjà un compte ? <a routerLink="/login">Se connecter</a>
+  </p>
+</ion-content>
