@@ -6,7 +6,7 @@ import {
   onAuthStateChanged,
   User,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 
 export interface UserProfile {
@@ -62,6 +62,14 @@ export class AuthService {
   async getProfile(uid: string): Promise<UserProfile | null> {
     const snap = await getDoc(doc(db, 'users', uid));
     return snap.exists() ? (snap.data() as UserProfile) : null;
+  }
+
+  // Met à jour les informations du profil dans Firestore
+  async updateProfile(
+    uid: string,
+    data: { nom: string; prenom: string; age: number; photo: string }
+  ): Promise<void> {
+    await updateDoc(doc(db, 'users', uid), data);
   }
 
   // Attend que Firebase ait restauré la session, puis renvoie l'utilisateur
