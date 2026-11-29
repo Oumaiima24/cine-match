@@ -54,6 +54,18 @@ export class RegisterPage {
     private cdr: ChangeDetectorRef
   ) {}
 
+  // Appelée par Ionic à chaque affichage de la page : on vide le formulaire
+  ionViewWillEnter() {
+    this.nom = '';
+    this.prenom = '';
+    this.age = null;
+    this.email = '';
+    this.password = '';
+    this.photo = '';
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+  }
+
   async takePhoto() {
     try {
       const image = await Camera.getPhoto({
