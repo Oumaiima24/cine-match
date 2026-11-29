@@ -12,6 +12,10 @@ import { AuthService } from '../auth/auth.service';
 export class HomePage {
   constructor(private authService: AuthService, private router: Router) {}
 
+  goToProfile() {
+    this.router.navigate(['/profile']);
+  }
+
   async onLogout() {
     await this.authService.logout();
     this.router.navigate(['/login']);
