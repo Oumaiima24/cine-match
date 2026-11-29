@@ -1,0 +1,34 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Connexion</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <h2 class="ion-text-center">Bienvenue</h2>
+
+  <ion-item>
+    <ion-input label="E-mail" labelPlacement="floating" type="email" [(ngModel)]="email"></ion-input>
+  </ion-item>
+  <ion-item>
+    <ion-input label="Mot de passe" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
+  </ion-item>
+
+  @if (errorMessage) {
+    <ion-text color="danger">
+      <p>{{ errorMessage }}</p>
+    </ion-text>
+  }
+
+  <ion-button expand="block" class="ion-margin-top" (click)="onLogin()" [disabled]="loading">
+    @if (loading) {
+      <ion-spinner name="dots"></ion-spinner>
+    } @else {
+      Se connecter
+    }
+  </ion-button>
+
+  <p class="ion-text-center">
+    Pas encore de compte ? <a routerLink="/register">S'inscrire</a>
+  </p>
+</ion-content>

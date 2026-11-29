@@ -14,4 +14,8 @@ export const routes: Routes = [
     redirectTo: 'register',
     pathMatch: 'full',
   },
+  {
+    path: 'login',
+    loadComponent: () => import('./auth/login/login.page').then((m) => m.LoginPage),
+  },
 ];

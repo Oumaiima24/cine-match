@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -48,7 +48,11 @@ export class RegisterPage {
   errorMessage = '';
   loading = false;
 
-  constructor(private authService: AuthService, private router: Router) {}
+  constructor(
+    private authService: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   async takePhoto() {
     try {
@@ -60,6 +64,7 @@ export class RegisterPage {
         source: CameraSource.Camera,
       });
       this.photo = image.dataUrl ?? '';
+      this.cdr.detectChanges();
     } catch {
       // l'utilisateur a annulé la prise de photo
     }
@@ -102,6 +107,7 @@ export class RegisterPage {
       }
     } finally {
       this.loading = false;
+      this.cdr.detectChanges();
     }
   }
 }
