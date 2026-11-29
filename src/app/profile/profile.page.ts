@@ -86,7 +86,10 @@ export class ProfilePage {
         width: 300,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera,
+        source: CameraSource.Prompt,
+        promptLabelHeader: 'Photo de profil',
+        promptLabelPhoto: 'Depuis la galerie',
+        promptLabelPicture: 'Prendre une photo',
       });
       this.photo = image.dataUrl ?? this.photo;
       this.cdr.detectChanges();
@@ -100,7 +103,7 @@ export class ProfilePage {
     this.successMessage = '';
 
     if (!this.nom || !this.prenom || !this.age) {
-      this.errorMessage = 'Veuillez remplir le nom, le prénom et l\'âge.';
+      this.errorMessage = "Veuillez remplir le nom, le prénom et l'âge.";
       return;
     }
 
@@ -114,7 +117,7 @@ export class ProfilePage {
       });
       this.successMessage = 'Profil mis à jour.';
     } catch {
-      this.errorMessage = 'Erreur lors de l\'enregistrement. Réessayez.';
+      this.errorMessage = "Erreur lors de l'enregistrement. Réessayez.";
     } finally {
       this.loading = false;
       this.cdr.detectChanges();

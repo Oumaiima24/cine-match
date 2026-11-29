@@ -73,7 +73,10 @@ export class RegisterPage {
         width: 300,
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera,
+        source: CameraSource.Prompt,
+        promptLabelHeader: 'Photo de profil',
+        promptLabelPhoto: 'Depuis la galerie',
+        promptLabelPicture: 'Prendre une photo',
       });
       this.photo = image.dataUrl ?? '';
       this.cdr.detectChanges();
