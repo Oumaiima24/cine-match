@@ -47,6 +47,14 @@ export class LoginPage {
     private cdr: ChangeDetectorRef
   ) {}
 
+  // Appelée par Ionic à chaque fois que la page s'affiche : on vide les champs
+  ionViewWillEnter() {
+    this.email = '';
+    this.password = '';
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+  }
+
   async onLogin() {
     this.errorMessage = '';
 
