@@ -1,18 +1,8 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonItem,
-  IonInput,
-  IonButton,
-  IonText,
-  IonSpinner,
-} from '@ionic/angular';
+import { IonContent, IonIcon, IonSpinner } from '@ionic/angular';
+import { movies } from '../../films/movie-catalog';
 import { AuthService } from '../auth.service';
 
 @Component({
@@ -20,22 +10,10 @@ import { AuthService } from '../auth.service';
   templateUrl: './login.page.html',
   styleUrls: ['./login.page.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    IonSpinner,
-  ],
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner],
 })
 export class LoginPage {
+  readonly featuredFilm = movies[0];
   email = '';
   password = '';
   errorMessage = '';

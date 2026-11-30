@@ -1,34 +1,51 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Connexion</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content>
+  <div class="login-page">
+    <img #backdrop class="login-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt="" fetchpriority="high" (error)="backdrop.hidden = true">
 
-<ion-content class="ion-padding">
-  <h2 class="ion-text-center">Bienvenue</h2>
+    <header class="login-header">
+      <a class="login-brand" routerLink="/films">
+        <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+      <a class="catalog-link" routerLink="/films">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Catalogue
+      </a>
+    </header>
 
-  <ion-item>
-    <ion-input label="E-mail" labelPlacement="floating" type="email" [(ngModel)]="email"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Mot de passe" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
-  </ion-item>
+    <main class="login-main">
+      <div class="film-caption">
+        <p>À l’affiche</p>
+        <span>{{ featuredFilm.title }}</span>
+      </div>
 
-  @if (errorMessage) {
-    <ion-text color="danger">
-      <p>{{ errorMessage }}</p>
-    </ion-text>
-  }
+      <section class="login-card" aria-labelledby="login-title">
+        <h1 id="login-title">Connexion</h1>
+        <form (ngSubmit)="onLogin()" [attr.aria-busy]="loading" novalidate>
+          <label for="login-email">E-mail</label>
+          <input id="login-email" name="email" type="email" autocomplete="username"
+            required [(ngModel)]="email">
 
-  <ion-button expand="block" class="ion-margin-top" (click)="onLogin()" [disabled]="loading">
-    @if (loading) {
-      <ion-spinner name="dots"></ion-spinner>
-    } @else {
-      Se connecter
-    }
-  </ion-button>
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password"
+            required [(ngModel)]="password">
 
-  <p class="ion-text-center">
-    Pas encore de compte ? <a routerLink="/register">S'inscrire</a>
-  </p>
+          @if (errorMessage) {
+            <p class="login-error" role="alert">{{ errorMessage }}</p>
+          }
+
+          <button class="login-submit" type="submit" [disabled]="loading">
+            @if (loading) {
+              <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
+              Connexion en cours…
+            } @else {
+              Se connecter <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            }
+          </button>
+        </form>
+
+        <p class="register-link">Pas encore de compte ? <a routerLink="/register">S’inscrire</a></p>
+      </section>
+    </main>
+  </div>
 </ion-content>
