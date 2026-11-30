@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
-import { featuredBackdrop, movies } from './movie-catalog';
+import { movies } from './movie-catalog';
 
 function normalizeText(text: string): string {
   // « Timothée » et « timothee » donnent le même résultat.
@@ -14,12 +14,26 @@ function normalizeText(text: string): string {
   templateUrl: './catalog.page.html',
 })
 export class CatalogPage {
-  readonly featured = movies[0];
-  readonly backdrop = featuredBackdrop;
+  readonly featuredMovies = movies.slice(0, 5);
+  readonly cardOffsets = [-2, -1, 0, 1, 2];
   readonly genres = [...new Set(movies.flatMap((movie) => movie.genres))].sort((a, b) => a.localeCompare(b, 'fr'));
+  selectedFeatureIndex = 0;
   searchText = '';
   selectedGenre: string | null = null;
   visibleMovies = movies;
+
+  get featured() {
+    return this.featuredMovies[this.selectedFeatureIndex];
+  }
+
+  getFeaturedIndex(offset: number): number {
+    const count = this.featuredMovies.length;
+    return (this.selectedFeatureIndex + offset + count) % count;
+  }
+
+  selectFeatured(index: number): void {
+    this.selectedFeatureIndex = index;
+  }
 
   search(text: string): void {
     this.searchText = text;

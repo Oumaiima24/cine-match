@@ -8,11 +8,12 @@ export interface Movie {
   readonly minutes: number;
   readonly synopsis: string;
   readonly poster: string;
+  readonly backdrop?: string;
 }
 
 const posters = 'https://image.tmdb.org/t/p/w500';
 
-export const featuredBackdrop = 'https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg';
+const backdrops = 'https://image.tmdb.org/t/p/w1280';
 
 export const movies: readonly Movie[] = [
   {
@@ -25,6 +26,7 @@ export const movies: readonly Movie[] = [
     minutes: 169,
     synopsis: 'Alors que la Terre devient inhabitable, un ancien pilote rejoint une mission qui traverse un trou de ver à la recherche d’un nouveau foyer pour l’humanité.',
     poster: posters + '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg',
+    backdrop: backdrops + '/xJHokMbljvjADYdit5fK5VQsXEG.jpg',
   },
   {
     id: 'inception',
@@ -36,6 +38,7 @@ export const movies: readonly Movie[] = [
     minutes: 148,
     synopsis: 'Spécialiste de l’intrusion dans les rêves, Dom Cobb accepte une mission impossible en apparence : implanter une idée au plus profond de l’esprit d’un héritier.',
     poster: posters + '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg',
+    backdrop: backdrops + '/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg',
   },
   {
     id: 'dune',
