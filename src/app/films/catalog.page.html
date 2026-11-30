@@ -3,7 +3,7 @@
     <div class="shell header-inner">
       <a class="brand" [routerLink]="['/films']">
         <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
-        Ciné<span>Match</span>
+        <span class="brand-name">Ciné<span>Match</span></span>
       </a>
       <span class="header-section">Catalogue</span>
     </div>
@@ -15,7 +15,11 @@
       <div class="feature-copy">
         <p class="feature-label">À L’AFFICHE</p>
         <h1 id="feature-title">{{ featured.title }}</h1>
-        <p class="feature-meta">{{ featured.year }} <span>·</span> {{ featured.genres[0] }}</p>
+        <p class="feature-meta">
+          <span>{{ featured.year }}</span>
+          <span>{{ featured.minutes }} min</span>
+          <span>{{ featured.genres[0] }}</span>
+        </p>
         <p class="feature-summary">{{ featured.synopsis }}</p>
         <a class="primary-action" [routerLink]="['/films', featured.id]">
           Voir la fiche <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
@@ -32,15 +36,17 @@
             placeholder="Titre, acteur ou année…" [value]="searchText" (input)="search(searchBox.value)">
         </label>
       </div>
-      <div class="filters" role="group" aria-label="Filtrer par genre">
-        <button type="button" [attr.aria-pressed]="selectedGenre === null" (click)="selectGenre(null)">Tous</button>
-        @for (item of genres; track item) {
-          <button type="button" [attr.aria-pressed]="selectedGenre === item" (click)="selectGenre(item)">{{ item }}</button>
-        }
+      <div class="catalog-controls">
+        <div class="filters" role="group" aria-label="Filtrer par genre">
+          <button type="button" [attr.aria-pressed]="selectedGenre === null" (click)="selectGenre(null)">Tous</button>
+          @for (item of genres; track item) {
+            <button type="button" [attr.aria-pressed]="selectedGenre === item" (click)="selectGenre(item)">{{ item }}</button>
+          }
+        </div>
+        <p class="result-count" aria-live="polite">
+          {{ visibleMovies.length }} {{ visibleMovies.length === 1 ? 'film' : 'films' }}
+        </p>
       </div>
-      <p class="result-count" aria-live="polite">
-        {{ visibleMovies.length }} {{ visibleMovies.length === 1 ? 'film' : 'films' }}
-      </p>
 
       @if (visibleMovies.length) {
         <ul class="movie-grid">
@@ -51,8 +57,11 @@
                   <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
                   <img #poster [src]="movie.poster" alt="" loading="lazy" (error)="poster.hidden = true">
                 </div>
-                <h3>{{ movie.title }}</h3>
-                <p>{{ movie.year }} <span>·</span> {{ movie.genres[0] }}</p>
+                <div class="card-caption">
+                  <h3>{{ movie.title }}</h3>
+                  <ion-icon name="arrow-forward-outline" class="card-arrow" aria-hidden="true"></ion-icon>
+                  <p>{{ movie.year }} <span>·</span> {{ movie.genres[0] }}</p>
+                </div>
               </a>
             </li>
           }

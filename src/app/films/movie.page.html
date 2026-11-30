@@ -10,9 +10,9 @@
           <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
           <img #poster [src]="film.poster" alt="" (error)="poster.hidden = true">
         </div>
-        <div>
+        <div class="details-copy">
           <h1>{{ film.title }}</h1>
-          <p class="feature-meta">{{ film.year }} <span>·</span> {{ film.minutes }} min</p>
+          <p class="feature-meta"><span>{{ film.year }}</span><span>{{ film.minutes }} min</span></p>
           <ul class="genre-list" aria-label="Genres">
             @for (genre of film.genres; track genre) {
               <li>{{ genre }}</li>
@@ -21,16 +21,22 @@
           <h2>Synopsis</h2>
           <p class="synopsis">{{ film.synopsis }}</p>
           <dl class="credits">
-            <dt>Réalisation</dt>
-            <dd>{{ film.director }}</dd>
-            <dt>Acteurs principaux</dt>
-            <dd>{{ film.cast.join(', ') }}</dd>
+            <div>
+              <dt>Réalisation</dt>
+              <dd>{{ film.director }}</dd>
+            </div>
+            <div>
+              <dt>Acteurs principaux</dt>
+              <dd>{{ film.cast.join(', ') }}</dd>
+            </div>
           </dl>
         </div>
       </article>
     } @else {
-      <h1>Film introuvable</h1>
-      <p>Reviens au catalogue pour choisir un film.</p>
+      <section class="empty-state">
+        <h1>Film introuvable</h1>
+        <p>Reviens au catalogue pour choisir un film.</p>
+      </section>
     }
   </main>
 </ion-content>
