@@ -1,54 +1,85 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-title>Inscription</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="auth-screen">
+  <div class="auth-page">
+    <img #backdrop class="auth-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt="" fetchpriority="high" (error)="backdrop.hidden = true">
 
-<ion-content class="ion-padding">
-  <div class="photo-zone">
-    <ion-avatar class="avatar" (click)="takePhoto()">
-      @if (photo) {
-        <img [src]="photo" alt="Photo de profil" />
-      } @else {
-        <div class="placeholder">Photo</div>
-      }
-    </ion-avatar>
-    <ion-button fill="outline" size="small" (click)="takePhoto()">
-      Prendre une photo
-    </ion-button>
+    <header class="auth-header">
+      <a class="auth-brand" routerLink="/films">
+        <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+      <a class="catalog-link" routerLink="/films">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Catalogue
+      </a>
+    </header>
+
+    <main class="auth-main auth-main--register">
+      <div class="film-caption">
+        <p>À l’affiche</p>
+        <span>{{ featuredFilm.title }}</span>
+      </div>
+
+      <section class="auth-card auth-card--register" aria-labelledby="register-title">
+        <h1 id="register-title">Inscription</h1>
+        <form (ngSubmit)="onRegister()" [attr.aria-busy]="loading" novalidate>
+          <div class="auth-photo">
+            <div class="auth-avatar">
+              @if (photo) {
+                <img [src]="photo" alt="Photo de profil">
+              } @else {
+                <ion-icon [icon]="cameraIcon" aria-hidden="true"></ion-icon>
+              }
+            </div>
+            <button class="photo-button" type="button" (click)="takePhoto()">
+              {{ photo ? 'Changer la photo' : 'Prendre une photo' }}
+            </button>
+          </div>
+
+          <div class="auth-fields">
+            <div class="auth-field">
+              <label for="register-nom">Nom</label>
+              <input id="register-nom" name="nom" type="text" autocomplete="family-name"
+                required [(ngModel)]="nom">
+            </div>
+            <div class="auth-field">
+              <label for="register-prenom">Prénom</label>
+              <input id="register-prenom" name="prenom" type="text" autocomplete="given-name"
+                required [(ngModel)]="prenom">
+            </div>
+            <div class="auth-field">
+              <label for="register-age">Âge</label>
+              <input id="register-age" name="age" type="number"
+                required [(ngModel)]="age">
+            </div>
+            <div class="auth-field">
+              <label for="register-email">E-mail</label>
+              <input id="register-email" name="email" type="email" autocomplete="email"
+                required [(ngModel)]="email">
+            </div>
+            <div class="auth-field auth-field--wide">
+              <label for="register-password">Mot de passe</label>
+              <input id="register-password" name="password" type="password" autocomplete="new-password"
+                aria-describedby="register-password-help" required [(ngModel)]="password">
+              <small id="register-password-help">6 caractères minimum</small>
+            </div>
+          </div>
+
+          @if (errorMessage) {
+            <p class="auth-error" role="alert">{{ errorMessage }}</p>
+          }
+
+          <button class="auth-submit" type="submit" [disabled]="loading">
+            @if (loading) {
+              <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
+              Inscription en cours…
+            } @else {
+              S’inscrire <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            }
+          </button>
+        </form>
+
+        <p class="register-link">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
+      </section>
+    </main>
   </div>
-
-  <ion-item>
-    <ion-input label="Nom" labelPlacement="floating" [(ngModel)]="nom"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Prénom" labelPlacement="floating" [(ngModel)]="prenom"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Âge" labelPlacement="floating" type="number" [(ngModel)]="age"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="E-mail" labelPlacement="floating" type="email" [(ngModel)]="email"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Mot de passe" labelPlacement="floating" type="password" [(ngModel)]="password"></ion-input>
-  </ion-item>
-
-  @if (errorMessage) {
-    <ion-text color="danger">
-      <p>{{ errorMessage }}</p>
-    </ion-text>
-  }
-
-  <ion-button expand="block" class="ion-margin-top" (click)="onRegister()" [disabled]="loading">
-    @if (loading) {
-      <ion-spinner name="dots"></ion-spinner>
-    } @else {
-      S'inscrire
-    }
-  </ion-button>
-
-  <p class="ion-text-center">
-    Déjà un compte ? <a routerLink="/login">Se connecter</a>
-  </p>
 </ion-content>

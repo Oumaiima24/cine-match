@@ -1,44 +1,21 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonItem,
-  IonInput,
-  IonButton,
-  IonText,
-  IonAvatar,
-  IonSpinner,
-} from '@ionic/angular';
+import { IonContent, IonIcon, IonSpinner } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { cameraOutline } from 'ionicons/icons';
+import { movies } from '../../films/movie-catalog';
 import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-register',
   templateUrl: './register.page.html',
-  styleUrls: ['./register.page.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    RouterLink,
-    IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    IonAvatar,
-    IonSpinner,
-  ],
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner],
 })
 export class RegisterPage {
+  readonly featuredFilm = movies[0];
+  readonly cameraIcon = cameraOutline;
   nom = '';
   prenom = '';
   age: number | null = null;

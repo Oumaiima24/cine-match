@@ -1,10 +1,10 @@
-<ion-content>
-  <div class="login-page">
-    <img #backdrop class="login-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+<ion-content class="auth-screen">
+  <div class="auth-page">
+    <img #backdrop class="auth-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
       alt="" fetchpriority="high" (error)="backdrop.hidden = true">
 
-    <header class="login-header">
-      <a class="login-brand" routerLink="/films">
+    <header class="auth-header">
+      <a class="auth-brand" routerLink="/films">
         <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
         <span>Ciné<span class="brand-accent">Match</span></span>
       </a>
@@ -13,28 +13,28 @@
       </a>
     </header>
 
-    <main class="login-main">
+    <main class="auth-main">
       <div class="film-caption">
         <p>À l’affiche</p>
         <span>{{ featuredFilm.title }}</span>
       </div>
 
-      <section class="login-card" aria-labelledby="login-title">
-        <h1 id="login-title">Connexion</h1>
+      <section class="auth-card" aria-labelledby="auth-title">
+        <h1 id="auth-title">Connexion</h1>
         <form (ngSubmit)="onLogin()" [attr.aria-busy]="loading" novalidate>
-          <label for="login-email">E-mail</label>
-          <input id="login-email" name="email" type="email" autocomplete="username"
+          <label for="auth-email">E-mail</label>
+          <input id="auth-email" name="email" type="email" autocomplete="username"
             required [(ngModel)]="email">
 
-          <label for="login-password">Mot de passe</label>
-          <input id="login-password" name="password" type="password" autocomplete="current-password"
+          <label for="auth-password">Mot de passe</label>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password"
             required [(ngModel)]="password">
 
           @if (errorMessage) {
-            <p class="login-error" role="alert">{{ errorMessage }}</p>
+            <p class="auth-error" role="alert">{{ errorMessage }}</p>
           }
 
-          <button class="login-submit" type="submit" [disabled]="loading">
+          <button class="auth-submit" type="submit" [disabled]="loading">
             @if (loading) {
               <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
               Connexion en cours…
