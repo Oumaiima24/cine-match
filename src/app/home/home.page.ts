@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton } from '@ionic/angular';
 import { AuthService } from '../auth/auth.service';
 
@@ -7,7 +7,7 @@ import { AuthService } from '../auth/auth.service';
   selector: 'app-home',
   templateUrl: 'home.page.html',
   styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton],
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, RouterLink],
 })
 export class HomePage {
   constructor(private authService: AuthService, private router: Router) {}

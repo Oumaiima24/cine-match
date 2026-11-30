@@ -1,0 +1,36 @@
+<ion-content>
+  <main class="shell details">
+    <a class="back-link" [routerLink]="['/films']">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Retour au catalogue
+    </a>
+
+    @if (movie; as film) {
+      <article class="details-layout">
+        <div class="poster detail-poster">
+          <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+          <img #poster [src]="film.poster" alt="" (error)="poster.hidden = true">
+        </div>
+        <div>
+          <h1>{{ film.title }}</h1>
+          <p class="feature-meta">{{ film.year }} <span>·</span> {{ film.minutes }} min</p>
+          <ul class="genre-list" aria-label="Genres">
+            @for (genre of film.genres; track genre) {
+              <li>{{ genre }}</li>
+            }
+          </ul>
+          <h2>Synopsis</h2>
+          <p class="synopsis">{{ film.synopsis }}</p>
+          <dl class="credits">
+            <dt>Réalisation</dt>
+            <dd>{{ film.director }}</dd>
+            <dt>Acteurs principaux</dt>
+            <dd>{{ film.cast.join(', ') }}</dd>
+          </dl>
+        </div>
+      </article>
+    } @else {
+      <h1>Film introuvable</h1>
+      <p>Reviens au catalogue pour choisir un film.</p>
+    }
+  </main>
+</ion-content>

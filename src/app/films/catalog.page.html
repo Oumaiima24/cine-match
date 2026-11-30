@@ -1,0 +1,73 @@
+<ion-content>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" [routerLink]="['/films']">
+        <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+        Ciné<span>Match</span>
+      </a>
+      <span class="header-section">Catalogue</span>
+    </div>
+  </header>
+
+  <main class="shell catalog">
+    <section class="feature" aria-labelledby="feature-title">
+      <img #banner class="feature-image" [src]="backdrop" alt="" fetchpriority="high" (error)="banner.hidden = true">
+      <div class="feature-copy">
+        <p class="feature-label">À L’AFFICHE</p>
+        <h1 id="feature-title">{{ featured.title }}</h1>
+        <p class="feature-meta">{{ featured.year }} <span>·</span> {{ featured.genres[0] }}</p>
+        <p class="feature-summary">{{ featured.synopsis }}</p>
+        <a class="primary-action" [routerLink]="['/films', featured.id]">
+          Voir la fiche <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+        </a>
+      </div>
+    </section>
+
+    <section class="collection" aria-labelledby="catalog-title">
+      <div class="collection-heading">
+        <h2 id="catalog-title">Tous les films</h2>
+        <label class="search">
+          <ion-icon name="search-outline" aria-hidden="true"></ion-icon>
+          <input #searchBox type="search" aria-label="Rechercher un film"
+            placeholder="Titre, acteur ou année…" [value]="searchText" (input)="search(searchBox.value)">
+        </label>
+      </div>
+      <div class="filters" role="group" aria-label="Filtrer par genre">
+        <button type="button" [attr.aria-pressed]="selectedGenre === null" (click)="selectGenre(null)">Tous</button>
+        @for (item of genres; track item) {
+          <button type="button" [attr.aria-pressed]="selectedGenre === item" (click)="selectGenre(item)">{{ item }}</button>
+        }
+      </div>
+      <p class="result-count" aria-live="polite">
+        {{ visibleMovies.length }} {{ visibleMovies.length === 1 ? 'film' : 'films' }}
+      </p>
+
+      @if (visibleMovies.length) {
+        <ul class="movie-grid">
+          @for (movie of visibleMovies; track movie.id) {
+            <li>
+              <a class="movie-card" [routerLink]="['/films', movie.id]">
+                <div class="poster">
+                  <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+                  <img #poster [src]="movie.poster" alt="" loading="lazy" (error)="poster.hidden = true">
+                </div>
+                <h3>{{ movie.title }}</h3>
+                <p>{{ movie.year }} <span>·</span> {{ movie.genres[0] }}</p>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="empty-state">
+          <p>Aucun film ne correspond à ta recherche.</p>
+          <button type="button" class="secondary-action" (click)="resetFilters()">Réinitialiser les filtres</button>
+        </div>
+      }
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    Affiches et visuels via <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a>.
+    Ce projet utilise TMDB sans être approuvé ni certifié par TMDB.
+  </footer>
+</ion-content>

@@ -21,6 +21,14 @@ export const routes: Routes = [
     loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
   },
   {
+    path: 'films',
+    loadComponent: () => import('./films/catalog.page').then((m) => m.CatalogPage),
+  },
+  {
+    path: 'films/:id',
+    loadComponent: () => import('./films/movie.page').then((m) => m.MoviePage),
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
