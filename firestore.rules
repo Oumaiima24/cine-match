@@ -1,0 +1,53 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isActiveAdmin() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    function validProfile(data) {
+      return data.nom is string && data.prenom is string
+        && data.age is number && data.photo is string;
+    }
+
+    function validMovie(data) {
+      return data.keys().hasOnly(['title', 'year', 'minutes', 'director', 'genres', 'cast', 'synopsis', 'poster'])
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+        && data.year is int && data.year >= 1888 && data.year <= 2100
+        && data.minutes is int && data.minutes >= 1 && data.minutes <= 1440
+        && data.director is string && data.director.size() > 0 && data.director.size() <= 160
+        && data.genres is list && data.genres.size() > 0 && data.genres.size() <= 12
+        && data.cast is list && data.cast.size() > 0 && data.cast.size() <= 30
+        && data.synopsis is string && data.synopsis.size() > 0 && data.synopsis.size() <= 2000
+        && data.poster is string && data.poster.size() <= 2048
+        && (data.poster == '' || data.poster.matches('https://[^ /]+.*'));
+    }
+
+    match /users/{uid} {
+      // Le profil reste lisible par son propriétaire pour contrôler son statut à la connexion.
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'prenom', 'age', 'email', 'photo', 'role', 'active'])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.active == true
+        && request.resource.data.email is string
+        && validProfile(request.resource.data);
+      allow update: if isOwner(uid) && resource.data.active == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'prenom', 'age', 'photo'])
+        && validProfile(request.resource.data);
+    }
+
+    match /movies/{movieId} {
+      allow read: if true;
+      allow create: if isActiveAdmin() && validMovie(request.resource.data);
+    }
+  }
+}

@@ -29,3 +29,11 @@ gcloud auth application-default print-access-token | node scripts/seed-movies.mj
 ```
 
 Le script crée les documents manquants. Un film déjà présent garde ses données. Les pages du catalogue lisent la collection et les fiches lisent leur document par identifiant. Actualise le catalogue pour vérifier qu’un film ajouté à la collection apparaît et que sa fiche s’ouvre.
+
+### Ajouter un film avec un compte administrateur
+
+Depuis l’accueil, **Ajouter un film** ouvre le formulaire pour un compte actif dont le document `users/{uid}` contient `role: "admin"`. Le responsable Firebase attribue ce rôle dans la console Firestore. Un utilisateur peut modifier ses informations personnelles depuis l’application. Son rôle et son statut sont protégés par les règles.
+
+Les règles sont dans `firestore.rules`. Avant de les publier depuis la console Firebase, compare-les aux règles déjà partagées avec l’équipe et intègre les autres collections si nécessaire. Une règle générale qui autorise l’écriture sur tous les documents doit être retirée de la collection `movies` et des profils `users`, car les autorisations qui se recoupent s’additionnent.
+
+Pour tester, connecte-toi avec un compte administrateur actif. Enregistre un film et vérifie que sa fiche s’ouvre, puis retourne au catalogue. Avec un compte standard, le bouton est masqué et la route `/admin/films/nouveau` renvoie vers l’accueil.

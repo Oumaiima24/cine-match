@@ -21,6 +21,9 @@
         <a class="auth-submit" routerLink="/films">
           Voir les films <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
         </a>
+        @if (isAdmin) {
+          <a class="catalog-link admin-link" routerLink="/admin/films/nouveau">Ajouter un film</a>
+        }
       </div>
 
       <a class="home-feature" [routerLink]="['/films', featuredFilm.id]">

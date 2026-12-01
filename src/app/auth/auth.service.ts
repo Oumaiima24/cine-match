@@ -6,7 +6,7 @@ import {
   onAuthStateChanged,
   User,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, getDocFromServer, updateDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase';
 
 export interface UserProfile {
@@ -62,6 +62,12 @@ export class AuthService {
   async getProfile(uid: string): Promise<UserProfile | null> {
     const snap = await getDoc(doc(db, 'users', uid));
     return snap.exists() ? (snap.data() as UserProfile) : null;
+  }
+
+  async isActiveAdmin(uid: string): Promise<boolean> {
+    const snap = await getDocFromServer(doc(db, 'users', uid));
+    const profile = snap.data();
+    return profile?.['role'] === 'admin' && profile['active'] === true;
   }
 
   // Met à jour les informations du profil dans Firestore

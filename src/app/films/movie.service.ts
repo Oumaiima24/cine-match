@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore';
+import { addDoc, collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore';
 import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import type { Movie } from './movie-catalog';
@@ -48,5 +48,10 @@ export class MovieService {
   async getMovie(id: string): Promise<Movie | undefined> {
     const snapshot = await getDocFromServer(doc(db, collectionName, id));
     return readMovie(snapshot);
+  }
+
+  async addMovie(movie: Omit<Movie, 'id' | 'order'>): Promise<string> {
+    const reference = await addDoc(collection(db, collectionName), movie);
+    return reference.id;
   }
 }

@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
+import { adminGuard } from './auth/admin.guard';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,11 @@ export const routes: Routes = [
     path: 'profile',
     canActivate: [authGuard],
     loadComponent: () => import('./profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'admin/films/nouveau',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/add-movie.page').then((m) => m.AddMoviePage),
   },
   {
     path: 'films',
