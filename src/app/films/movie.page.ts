@@ -1,7 +1,8 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
-import { Movie, movies } from './movie-catalog';
+import type { Movie } from './movie-catalog';
+import { MovieService } from './movie.service';
 
 @Component({
   host: { class: 'films-page' },
@@ -10,9 +11,35 @@ import { Movie, movies } from './movie-catalog';
 })
 export class MoviePage {
   movie: Movie | undefined;
+  loading = true;
+  loadError = false;
+  private movieId = '';
+  private requestNumber = 0;
 
-  // Angular transmet l’identifiant de la route /films/:id à cette propriété.
+  constructor(private movieService: MovieService, private changeDetector: ChangeDetectorRef) {}
+
+  // L’identifiant de la route correspond à celui du document Firestore.
   @Input() set id(movieId: string) {
-    this.movie = movies.find((film) => film.id === movieId);
+    this.movieId = movieId;
+    void this.loadMovie();
+  }
+
+  async loadMovie(): Promise<void> {
+    const request = ++this.requestNumber;
+    this.loading = true;
+    this.loadError = false;
+    this.movie = undefined;
+
+    try {
+      const movie = await this.movieService.getMovie(this.movieId);
+      if (request === this.requestNumber) this.movie = movie;
+    } catch {
+      if (request === this.requestNumber) this.loadError = true;
+    } finally {
+      if (request === this.requestNumber) {
+        this.loading = false;
+        this.changeDetector.markForCheck();
+      }
+    }
   }
 }

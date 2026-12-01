@@ -4,7 +4,14 @@
       <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Retour au catalogue
     </a>
 
-    @if (movie; as film) {
+    @if (loading) {
+      <p class="empty-state" role="status">Chargement de la fiche…</p>
+    } @else if (loadError) {
+      <div class="empty-state" role="alert">
+        <p>Impossible de charger cette fiche.</p>
+        <button type="button" class="secondary-action" (click)="loadMovie()">Réessayer</button>
+      </div>
+    } @else if (movie; as film) {
       <article class="details-layout">
         <div class="poster detail-poster">
           <ion-icon name="film-outline" aria-hidden="true"></ion-icon>

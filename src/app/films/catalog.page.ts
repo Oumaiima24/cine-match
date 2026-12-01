@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
-import { movies } from './movie-catalog';
+import type { Movie } from './movie-catalog';
+import { MovieService } from './movie.service';
 
 function normalizeText(text: string): string {
   // « Timothée » et « timothee » donnent le même résultat.
@@ -14,15 +15,21 @@ function normalizeText(text: string): string {
   templateUrl: './catalog.page.html',
 })
 export class CatalogPage {
-  readonly featuredMovies = movies.slice(0, 5);
-  readonly cardOffsets = [-2, -1, 0, 1, 2];
-  readonly genres = [...new Set(movies.flatMap((movie) => movie.genres))].sort((a, b) => a.localeCompare(b, 'fr'));
+  private movies: Movie[] = [];
+  private loadingInProgress = false;
+  featuredMovies: Movie[] = [];
+  cardOffsets: number[] = [];
+  genres: string[] = [];
   selectedFeatureIndex = 0;
   searchText = '';
   selectedGenre: string | null = null;
-  visibleMovies = movies;
+  visibleMovies: Movie[] = [];
+  loading = true;
+  loadError = false;
 
-  get featured() {
+  constructor(private movieService: MovieService, private changeDetector: ChangeDetectorRef) {}
+
+  get featured(): Movie | undefined {
     return this.featuredMovies[this.selectedFeatureIndex];
   }
 
@@ -33,6 +40,38 @@ export class CatalogPage {
 
   selectFeatured(index: number): void {
     this.selectedFeatureIndex = index;
+  }
+
+  ionViewWillEnter(): void {
+    void this.loadMovies();
+  }
+
+  async loadMovies(): Promise<void> {
+    if (this.loadingInProgress) return;
+    this.loadingInProgress = true;
+    this.loading = true;
+    this.loadError = false;
+
+    try {
+      const previousFeatureId = this.featured?.id;
+      this.movies = await this.movieService.getMovies();
+      this.featuredMovies = this.movies.slice(0, 5);
+      const firstOffset = -Math.floor((this.featuredMovies.length - 1) / 2);
+      this.cardOffsets = this.featuredMovies.map((_, index) => firstOffset + index);
+      this.selectedFeatureIndex = Math.max(0, this.featuredMovies.findIndex((movie) => movie.id === previousFeatureId));
+      this.genres = [...new Set(this.movies.flatMap((movie) => movie.genres))].sort((a, b) => a.localeCompare(b, 'fr'));
+
+      if (this.selectedGenre && !this.genres.includes(this.selectedGenre)) {
+        this.selectedGenre = null;
+      }
+      this.filterMovies();
+    } catch {
+      this.loadError = true;
+    } finally {
+      this.loadingInProgress = false;
+      this.loading = false;
+      this.changeDetector.markForCheck();
+    }
   }
 
   search(text: string): void {
@@ -48,14 +87,14 @@ export class CatalogPage {
   resetFilters(): void {
     this.searchText = '';
     this.selectedGenre = null;
-    this.visibleMovies = movies;
+    this.visibleMovies = this.movies;
   }
 
   private filterMovies(): void {
     const words = normalizeText(this.searchText.trim()).split(/\s+/);
     const genre = this.selectedGenre;
 
-    this.visibleMovies = movies.filter((movie) => {
+    this.visibleMovies = this.movies.filter((movie) => {
       const matchesGenre = genre === null || movie.genres.includes(genre);
       const movieText = normalizeText([movie.title, movie.year, ...movie.cast, ...movie.genres].join(' '));
       const matchesSearch = words.every((word) => movieText.includes(word));

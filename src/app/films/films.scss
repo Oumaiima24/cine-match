@@ -88,6 +88,8 @@
     padding-block: 112px 62px;
   }
   .feature-copy { min-width: 0; }
+  .feature-empty { padding-block: 112px 34px; }
+  .feature-empty h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); }
   .feature-label {
     display: flex;
     align-items: center;
@@ -370,7 +372,7 @@
     .shell { width: calc(100% - 32px); }
     .header-inner { min-height: 60px; }
     .header-inner, .header-inner nav { gap: 6px; }
-    .header-section:first-child { display: none; }
+    .feature-nav { display: none; }
     .account-link, .header-section { padding-inline: 7px; font-size: .8rem; }
     .feature::after { background: linear-gradient(0deg, #101419 3%, #101419cf 48%, #0a0b10a6 100%); }
     .feature-image { object-position: 57% 24%; }
