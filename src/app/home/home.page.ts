@@ -1,20 +1,18 @@
 import { Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton } from '@ionic/angular';
+import { IonContent, IonIcon } from '@ionic/angular';
 import { AuthService } from '../auth/auth.service';
+import { movies } from '../films/movie-catalog';
 
 @Component({
   selector: 'app-home',
   templateUrl: 'home.page.html',
-  styleUrls: ['home.page.scss'],
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, RouterLink],
+  imports: [IonContent, IonIcon, RouterLink],
 })
 export class HomePage {
-  constructor(private authService: AuthService, private router: Router) {}
+  readonly featuredFilm = movies[0];
 
-  goToProfile() {
-    this.router.navigate(['/profile']);
-  }
+  constructor(private authService: AuthService, private router: Router) {}
 
   async onLogout() {
     await this.authService.logout();

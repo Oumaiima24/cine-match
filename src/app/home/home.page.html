@@ -1,17 +1,37 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Accueil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="goToProfile()">Profil</ion-button>
-      <ion-button (click)="onLogout()">Déconnexion</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="auth-screen home-screen">
+  <div class="auth-page">
+    <img #backdrop class="auth-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt="" fetchpriority="high" (error)="backdrop.hidden = true">
 
-<ion-content [fullscreen]="true">
-  <div id="container">
-    <strong>Bienvenue sur CinéMatch</strong>
-    <p>Parcours le catalogue et découvre les fiches des films.</p>
-    <ion-button routerLink="/films">Voir les films</ion-button>
+    <header class="auth-header">
+      <a class="auth-brand" routerLink="/home">
+        <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+      <nav class="account-actions" aria-label="Mon compte">
+        <a class="catalog-link" routerLink="/profile">Mon profil</a>
+        <button class="catalog-link logout-button" type="button" (click)="onLogout()">Déconnexion</button>
+      </nav>
+    </header>
+
+    <main class="auth-main auth-main--home">
+      <div class="home-copy">
+        <h1>Bienvenue sur <span>CinéMatch</span></h1>
+        <p>Parcours le catalogue et découvre les fiches des films.</p>
+        <a class="auth-submit" routerLink="/films">
+          Voir les films <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+        </a>
+      </div>
+
+      <a class="home-feature" [routerLink]="['/films', featuredFilm.id]">
+        <img #art [src]="featuredFilm.backdrop ?? featuredFilm.poster" alt="" (error)="art.hidden = true">
+        <div>
+          <small>À l’affiche</small>
+          <h2>{{ featuredFilm.title }}</h2>
+          <p>{{ featuredFilm.year }} · {{ featuredFilm.genres[0] }}</p>
+        </div>
+        <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+      </a>
+    </main>
   </div>
 </ion-content>
