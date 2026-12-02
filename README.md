@@ -37,3 +37,9 @@ Depuis l’accueil, **Ajouter un film** ouvre le formulaire pour un compte actif
 Les règles sont dans `firestore.rules`. Avant de les publier depuis la console Firebase, compare-les aux règles déjà partagées avec l’équipe et intègre les autres collections si nécessaire. Une règle générale qui autorise l’écriture sur tous les documents doit être retirée de la collection `movies` et des profils `users`, car les autorisations qui se recoupent s’additionnent.
 
 Pour tester, connecte-toi avec un compte administrateur actif. Enregistre un film et vérifie que sa fiche s’ouvre, puis retourne au catalogue. Avec un compte standard, le bouton est masqué et la route `/admin/films/nouveau` renvoie vers l’accueil.
+
+### Désactiver un compte
+
+Sur l’accueil d’un administrateur actif, ouvre **Gérer les utilisateurs**, sélectionne **Désactiver** puis confirme. L’application change uniquement `users/{uid}.active` à `false`. Un administrateur peut désactiver un autre compte. Son propre compte reste accessible pour éviter une désactivation accidentelle.
+
+Un compte désactivé perd l’accès à son espace à la connexion ou dès que l’application reçoit son nouveau statut depuis Firestore. Le catalogue public reste accessible. Les profils, les photos et les favoris restent enregistrés. Le matching devra filtrer les comptes dont `active` vaut `false`.

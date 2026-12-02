@@ -13,10 +13,15 @@ export const authGuard: CanActivateFn = async () => {
   }
 
   // 2. Compte désactivé par l'administrateur : déconnexion et retour au login
-  const profile = await authService.getProfile(user.uid);
-  if (profile && profile.active === false) {
-    await authService.logout();
+  let disabled: boolean;
+  try {
+    disabled = await authService.isDisabled(user.uid);
+  } catch {
     return router.createUrlTree(['/login']);
+  }
+  if (disabled) {
+    await authService.logout();
+    return router.createUrlTree(['/login'], { queryParams: { compte: 'desactive' } });
   }
 
   // 3. Tout est bon : accès autorisé

@@ -218,6 +218,26 @@
   .home-copy .admin-link { margin: 7px 0 0 12px; }
   .admin-card { width: min(100% - 32px, 610px); margin: 14px auto 40px; }
   .admin-card .auth-fields { margin-bottom: 12px; }
+  .users-card { max-width: 760px; width: calc(100% - 32px); }
+  .users-list { margin: 0; padding: 0; list-style: none; }
+  .user-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px minmax(100px, auto);
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--auth-line);
+  }
+  .user-row:last-child { border-bottom: 0; }
+  .user-details { display: grid; gap: 4px; overflow-wrap: anywhere; }
+  .user-details small { color: #cad0d9; }
+  .user-status { justify-self: start; border-radius: 999px; padding: 5px 9px; background: #26443a; color: #c2f4db; font-size: .8rem; }
+  .user-status--off { background: #3b3434; color: #f8d2ca; }
+  .user-action { color: #ffb6b0; }
+  .user-confirm { grid-column: 1 / -1; padding: 12px; border: 1px solid var(--auth-line); border-radius: 9px; }
+  .user-confirm p { margin: 0 0 8px; }
+  .user-confirm button { margin: 3px 5px 0 0; }
+  .users-card button:disabled { opacity: .65; cursor: wait; }
   .admin-card textarea {
     width: 100%;
     padding: 10px 12px;
@@ -264,6 +284,8 @@
     .account-actions { gap: 5px; }
     .account-actions .catalog-link { padding-inline: 7px; font-size: .78rem; }
     .home-feature { min-height: 210px; padding: 16px; }
+    .user-row { grid-template-columns: minmax(0, 1fr) auto; }
+    .user-row > .user-action { grid-column: 1 / -1; justify-self: start; }
   }
 
   @media (max-width: 380px) {

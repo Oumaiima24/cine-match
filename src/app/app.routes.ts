@@ -27,6 +27,11 @@ export const routes: Routes = [
     loadComponent: () => import('./admin/add-movie.page').then((m) => m.AddMoviePage),
   },
   {
+    path: 'admin/utilisateurs',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./admin/users.page').then((m) => m.UsersPage),
+  },
+  {
     path: 'films',
     loadComponent: () => import('./films/catalog.page').then((m) => m.CatalogPage),
   },
