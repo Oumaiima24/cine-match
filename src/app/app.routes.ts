@@ -9,7 +9,8 @@ export const routes: Routes = [
   },
   {
     path: 'register',
-    loadComponent: () => import('./auth/register/register.page').then((m) => m.RegisterPage),
+    loadComponent: () =>
+      import('./auth/register/register.page').then((m) => m.RegisterPage),
   },
   {
     path: 'login',
@@ -29,8 +30,15 @@ export const routes: Routes = [
     loadComponent: () => import('./films/movie.page').then((m) => m.MoviePage),
   },
   {
+    path: 'favorites',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./favorites/favorites.page').then((m) => m.FavoritesPage),
+  },
+  {
     path: '',
     redirectTo: 'login',
     pathMatch: 'full',
   },
 ];
+

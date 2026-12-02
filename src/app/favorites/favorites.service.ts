@@ -11,7 +11,6 @@ import {
 
 import { auth, db } from '../firebase';
 
-// Dépendances Firebase utilisées par le service
 interface FavoritesDependencies {
   auth: Auth;
   db: Firestore;
@@ -21,10 +20,8 @@ interface FavoritesDependencies {
   serverTimestamp: typeof serverTimestamp;
 }
 
-// Valeurs Firebase réelles utilisées dans l'application
-export const FAVORITES_FIREBASE = new InjectionToken<FavoritesDependencies>(
-  'FAVORITES_FIREBASE',
-  {
+export const FAVORITES_FIREBASE =
+  new InjectionToken<FavoritesDependencies>('FAVORITES_FIREBASE', {
     providedIn: 'root',
     factory: () => ({
       auth,
@@ -34,8 +31,7 @@ export const FAVORITES_FIREBASE = new InjectionToken<FavoritesDependencies>(
       runTransaction,
       serverTimestamp,
     }),
-  }
-);
+  });
 
 @Injectable({
   providedIn: 'root',
@@ -48,7 +44,14 @@ export class FavoritesService {
 
   // Récupérer les favoris de l'utilisateur connecté
   async getFavoriteIds(): Promise<string[]> {
+    console.log('[Favorites] Début du chargement');
+
     const user = this.firebase.auth.currentUser;
+
+    console.log(
+      '[Favorites] Utilisateur connecté :',
+      user?.uid ?? 'Aucun'
+    );
 
     if (!user) {
       throw new Error('NOT_AUTHENTICATED');
@@ -60,19 +63,27 @@ export class FavoritesService {
       user.uid
     );
 
+    console.log('[Favorites] Lecture Firestore en cours...');
+
     const snapshot = await this.firebase.getDoc(favoriteRef);
 
+    console.log('[Favorites] Réponse Firestore reçue');
+
     if (!snapshot.exists()) {
+      console.log('[Favorites] Aucun document trouvé');
       return [];
     }
 
-    return (snapshot.data()['movieIds'] ?? []) as string[];
+    const ids = (snapshot.data()['movieIds'] ?? []) as string[];
+
+    console.log('[Favorites] Films récupérés :', ids);
+
+    return ids;
   }
 
-  // Vérifier si un film est déjà dans les favoris
+  // Vérifier si un film est favori
   async isFavorite(movieId: string): Promise<boolean> {
     const favoriteIds = await this.getFavoriteIds();
-
     return favoriteIds.includes(movieId);
   }
 
@@ -112,7 +123,7 @@ export class FavoritesService {
     );
   }
 
-  // Retirer un film des favoris
+  // Supprimer un film des favoris
   async removeFavorite(movieId: string): Promise<void> {
     const user = this.firebase.auth.currentUser;
 
@@ -147,4 +158,5 @@ export class FavoritesService {
     );
   }
 }
+
 

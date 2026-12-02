@@ -1,3 +1,4 @@
+
 import { bootstrapApplication } from '@angular/platform-browser';
 import {
   RouteReuseStrategy,
@@ -6,21 +7,55 @@ import {
   withPreloading,
   PreloadAllModules,
 } from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
+
+import {
+  IonicRouteStrategy,
+  provideIonicAngular,
+} from '@ionic/angular';
+
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
+
 import { addIcons } from 'ionicons';
-import { arrowBackOutline, arrowForwardOutline, filmOutline, searchOutline } from 'ionicons/icons';
+
+import {
+  arrowBackOutline,
+  arrowForwardOutline,
+  filmOutline,
+  searchOutline,
+  heart,
+  heartOutline,
+  heartDislikeOutline,
+  alertCircleOutline,
+} from 'ionicons/icons';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
 
+// Initialisation des composants PWA Ionic
 defineCustomElements(window);
-addIcons({ arrowBackOutline, arrowForwardOutline, filmOutline, searchOutline });
 
+// Enregistrement des icônes utilisées dans l'application
+addIcons({
+  arrowBackOutline,
+  arrowForwardOutline,
+  filmOutline,
+  searchOutline,
+  heart,
+  heartOutline,
+  heartDislikeOutline,
+  alertCircleOutline,
+});
+
+// Démarrage de l'application Angular
 bootstrapApplication(AppComponent, {
   providers: [
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     provideIonicAngular(),
-    provideRouter(routes, withPreloading(PreloadAllModules), withComponentInputBinding()),
+    provideRouter(
+      routes,
+      withPreloading(PreloadAllModules),
+      withComponentInputBinding()
+    ),
   ],
 });
+

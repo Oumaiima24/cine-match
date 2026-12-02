@@ -7,6 +7,7 @@ import { Movie, movies } from './movie-catalog';
   host: { class: 'films-page' },
   imports: [IonContent, IonIcon, RouterLink],
   templateUrl: './movie.page.html',
+  styleUrl: './films.scss',
 })
 export class MoviePage {
   movie: Movie | undefined;

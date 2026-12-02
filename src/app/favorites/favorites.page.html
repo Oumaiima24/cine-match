@@ -1,0 +1,139 @@
+
+<ion-content class="favorites-screen">
+  <div class="favorites-page">
+
+    <img
+      #backdrop
+      class="favorites-backdrop"
+      [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt=""
+      (error)="backdrop.hidden = true"
+    >
+
+    <header class="favorites-header">
+      <a class="favorites-brand" routerLink="/films">
+        <span class="brand-icon">
+          <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+        </span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+
+      <a class="catalog-link" routerLink="/films">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Catalogue
+      </a>
+    </header>
+
+    <main class="favorites-main">
+
+      <section class="favorites-intro">
+        <div>
+          <p class="eyebrow">TA COLLECTION PERSONNELLE</p>
+          <h1>Mes <span>favoris.</span></h1>
+          <p class="intro-description">
+            Tous les films que tu as aimés, réunis au même endroit.
+          </p>
+        </div>
+
+        @if (!isLoading && !errorMessage) {
+          <div class="favorites-counter">
+            <strong>{{ favoriteMovies.length }}</strong>
+            <span>{{ favoriteMovies.length > 1 ? 'FILMS' : 'FILM' }}</span>
+          </div>
+        }
+      </section>
+
+      @if (isLoading) {
+        <section class="favorites-state">
+          <ion-icon name="heart" aria-hidden="true"></ion-icon>
+          <h2>Préparation de ta sélection...</h2>
+          <p>Nous retrouvons tes films préférés.</p>
+        </section>
+      } @else if (errorMessage) {
+        <section class="favorites-state">
+          <h2>Une erreur est survenue</h2>
+          <p>{{ errorMessage }}</p>
+          <button type="button" class="gold-button" (click)="loadFavorites()">
+            Réessayer
+          </button>
+        </section>
+      } @else if (favoriteMovies.length === 0) {
+        <section class="favorites-empty">
+          <div class="empty-heart">
+            <ion-icon name="heart" aria-hidden="true"></ion-icon>
+          </div>
+
+          <p class="eyebrow">TON HISTOIRE COMMENCE ICI</p>
+          <h2>Encore aucun coup de cœur ?</h2>
+          <p>
+            Explore notre catalogue, découvre de nouveaux univers
+            et ajoute tes films préférés à ta collection.
+          </p>
+
+          <a class="gold-button" routerLink="/films">
+            Explorer le catalogue
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </a>
+        </section>
+      } @else {
+        <section class="favorites-grid" aria-label="Mes films favoris">
+
+          @for (film of favoriteMovies; track film.id) {
+            <article class="favorite-card">
+
+              <a class="favorite-poster" [routerLink]="['/films', film.id]">
+                <img
+                  [src]="film.poster"
+                  [alt]="'Affiche de ' + film.title"
+                >
+                <span class="poster-overlay">
+                  <span>Découvrir le film</span>
+                </span>
+              </a>
+
+              <div class="favorite-info">
+                <div class="favorite-details">
+                  <p class="favorite-year">
+                    {{ film.year }} · {{ film.minutes }} MIN
+                  </p>
+
+                  <h2>
+                    <a [routerLink]="['/films', film.id]">
+                      {{ film.title }}
+                    </a>
+                  </h2>
+
+                  <div class="genre-list">
+                    @for (genre of film.genres; track genre) {
+                      <span>{{ genre }}</span>
+                    }
+                  </div>
+                </div>
+
+                <button
+                  class="remove-button"
+                  type="button"
+                  (click)="removeFavorite(film.id)"
+                  [attr.aria-label]="'Retirer ' + film.title + ' des favoris'"
+                  title="Retirer des favoris"
+                >
+                  <ion-icon name="heart-dislike-outline"></ion-icon>
+                </button>
+              </div>
+
+            </article>
+          }
+
+        </section>
+      }
+
+      <footer class="favorites-footer">
+        <span>CINÉMATCH</span>
+        <p>YOUR NEXT FAVORITE MOVIE IS WAITING.</p>
+      </footer>
+
+    </main>
+  </div>
+</ion-content>
+
+
