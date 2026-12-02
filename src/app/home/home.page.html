@@ -1,17 +1,205 @@
-<ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-title>Accueil</ion-title>
-    <ion-buttons slot="end">
-      <ion-button (click)="goToProfile()">Profil</ion-button>
-      <ion-button (click)="onLogout()">Déconnexion</ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
 
-<ion-content [fullscreen]="true">
-  <div id="container">
-    <strong>Bienvenue sur CinéMatch</strong>
-    <p>Parcours le catalogue et découvre les fiches des films.</p>
-    <ion-button routerLink="/films">Voir les films</ion-button>
+<ion-content class="home-screen">
+  <div class="home-page">
+
+    <!-- Image de fond -->
+    <img
+      #backdrop
+      class="home-backdrop"
+      [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt=""
+      (error)="backdrop.hidden = true"
+    >
+
+    <!-- Navigation -->
+    <header class="home-header">
+      <a
+        class="home-brand"
+        routerLink="/home"
+        (click)="blurLink($event)"
+      >
+        <span class="brand-icon">
+          <ion-icon name="film-outline"></ion-icon>
+        </span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+
+      <nav class="home-navigation">
+        <a routerLink="/films" (click)="blurLink($event)">
+          Catalogue
+        </a>
+
+        <a
+          routerLink="/favorites"
+          class="favorites-nav"
+          (click)="blurLink($event)"
+        >
+          <ion-icon name="heart-outline"></ion-icon>
+          Mes favoris
+        </a>
+
+        <button type="button" (click)="goToProfile($event)">
+          Profil
+        </button>
+
+        <button
+          type="button"
+          class="logout-button"
+          (click)="onLogout($event)"
+        >
+          Déconnexion
+        </button>
+      </nav>
+    </header>
+
+    <!-- Présentation principale -->
+    <main>
+      <section class="home-hero">
+        <div class="hero-content">
+
+          <p class="hero-eyebrow">
+            <span></span>
+            BIENVENUE DANS TON UNIVERS CINÉMATOGRAPHIQUE
+          </p>
+
+          <h1>
+            Chaque film<br>
+            raconte une<br>
+            <span>histoire.</span>
+          </h1>
+
+          <p class="hero-description">
+            Et si le prochain était ton préféré ?
+            Explore notre collection, découvre de nouveaux univers
+            et retrouve les films qui te ressemblent.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              class="primary-action"
+              routerLink="/films"
+              (click)="blurLink($event)"
+            >
+              Explorer les films
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </a>
+
+            <a
+              class="secondary-action"
+              routerLink="/favorites"
+              (click)="blurLink($event)"
+            >
+              <ion-icon name="heart-outline"></ion-icon>
+              Mes favoris
+            </a>
+          </div>
+
+          <div class="hero-note">
+            <span class="note-line"></span>
+            TON PROCHAIN COUP DE CŒUR T'ATTEND
+          </div>
+        </div>
+
+        <!-- Film mis en avant -->
+        <div class="hero-featured">
+          <div class="featured-poster">
+            <img
+              #poster
+              [src]="featuredFilm.poster"
+              [alt]="'Affiche de ' + featuredFilm.title"
+              (error)="poster.hidden = true"
+            >
+
+            <div class="poster-caption">
+              <span>À DÉCOUVRIR</span>
+              <h2>{{ featuredFilm.title }}</h2>
+              <p>
+                {{ featuredFilm.year }} ·
+                {{ featuredFilm.minutes }} min
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Présentation des fonctionnalités -->
+      <section class="home-discover">
+        <div class="discover-heading">
+          <div>
+            <p class="section-eyebrow">TON EXPÉRIENCE CINÉMATCH</p>
+            <h2>Le cinéma, à ta façon.</h2>
+          </div>
+
+          <p>
+            Découvre, collectionne et trouve ton prochain film préféré.
+          </p>
+        </div>
+
+        <div class="discover-grid">
+
+          <a
+            class="discover-card"
+            routerLink="/films"
+            (click)="blurLink($event)"
+          >
+            <span class="discover-icon">
+              <ion-icon name="film-outline"></ion-icon>
+            </span>
+
+            <h3>Explore les films</h3>
+            <p>
+              Parcours notre catalogue et découvre de nouvelles histoires.
+            </p>
+
+            <span class="card-link">
+              Découvrir
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </a>
+
+          <a
+            class="discover-card"
+            routerLink="/favorites"
+            (click)="blurLink($event)"
+          >
+            <span class="discover-icon">
+              <ion-icon name="heart-outline"></ion-icon>
+            </span>
+
+            <h3>Garde tes favoris</h3>
+            <p>
+              Retrouve facilement les films que tu souhaites revoir.
+            </p>
+
+            <span class="card-link">
+              Ma collection
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </a>
+
+          <div class="discover-card coming-soon">
+            <span class="discover-icon">
+              <ion-icon name="sparkles-outline"></ion-icon>
+            </span>
+
+            <h3>Découvre ton match</h3>
+            <p>
+              Des recommandations personnalisées pour tes prochaines soirées.
+            </p>
+
+            <span class="coming-label">BIENTÔT DISPONIBLE</span>
+          </div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="home-footer">
+      <span>CINÉMATCH</span>
+      <p>YOUR NEXT FAVORITE MOVIE IS WAITING.</p>
+    </footer>
+
   </div>
 </ion-content>
+

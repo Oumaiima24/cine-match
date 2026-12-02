@@ -400,4 +400,53 @@
     .movie-card, .poster img, .slide-side img { transition: none; }
     .movie-card:hover, .movie-card:hover .poster img { transform: none; }
   }
+
+
+  // Bouton Favoris sur la fiche d'un film
+  .favorite-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 46px;
+    margin-top: 24px;
+    padding: 12px 21px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .25s ease;
+
+    ion-icon {
+      font-size: 21px;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--accent);
+      color: #222024;
+      transform: translateY(-2px);
+    }
+
+    &.is-favorite {
+      background: var(--accent);
+      color: #222024;
+    }
+
+    &:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+  }
+
+  .favorite-message {
+    margin-top: 12px;
+    color: var(--accent);
+    font-size: .85rem;
+    line-height: 1.5;
+  }
+
 }

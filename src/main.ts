@@ -1,5 +1,6 @@
 
 import { bootstrapApplication } from '@angular/platform-browser';
+
 import {
   RouteReuseStrategy,
   provideRouter,
@@ -26,6 +27,7 @@ import {
   heartOutline,
   heartDislikeOutline,
   alertCircleOutline,
+  sparklesOutline,
 } from 'ionicons/icons';
 
 import { AppComponent } from './app/app.component';
@@ -44,6 +46,7 @@ addIcons({
   heartOutline,
   heartDislikeOutline,
   alertCircleOutline,
+  sparklesOutline,
 });
 
 // Démarrage de l'application Angular
@@ -58,4 +61,5 @@ bootstrapApplication(AppComponent, {
     ),
   ],
 });
+
 

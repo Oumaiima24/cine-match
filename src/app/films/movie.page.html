@@ -1,35 +1,82 @@
+
 <ion-content>
   <main class="shell details">
     <a class="back-link" [routerLink]="['/films']">
-      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Retour au catalogue
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+      Retour au catalogue
     </a>
 
     @if (movie; as film) {
       <article class="details-layout">
         <div class="poster detail-poster">
           <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
-          <img #poster [src]="film.poster" alt="" (error)="poster.hidden = true">
+          <img
+            #poster
+            [src]="film.poster"
+            alt=""
+            (error)="poster.hidden = true"
+          >
         </div>
+
         <div class="details-copy">
           <h1>{{ film.title }}</h1>
-          <p class="feature-meta"><span>{{ film.year }}</span><span>{{ film.minutes }} min</span></p>
+
+          <p class="feature-meta">
+            <span>{{ film.year }}</span>
+            <span>{{ film.minutes }} min</span>
+          </p>
+
           <ul class="genre-list" aria-label="Genres">
             @for (genre of film.genres; track genre) {
               <li>{{ genre }}</li>
             }
           </ul>
+
           <h2>Synopsis</h2>
           <p class="synopsis">{{ film.synopsis }}</p>
+
           <dl class="credits">
             <div>
               <dt>Réalisation</dt>
               <dd>{{ film.director }}</dd>
             </div>
+
             <div>
               <dt>Acteurs principaux</dt>
               <dd>{{ film.cast.join(', ') }}</dd>
             </div>
           </dl>
+
+          <!-- Bouton d'ajout et de suppression des favoris -->
+          <button
+            type="button"
+            class="favorite-action"
+            [class.is-favorite]="isFavorite"
+            [disabled]="isFavoriteLoading || isUpdatingFavorite"
+            [attr.aria-pressed]="isFavorite"
+            (click)="toggleFavorite()"
+          >
+            <ion-icon
+              [name]="isFavorite ? 'heart' : 'heart-outline'"
+              aria-hidden="true"
+            ></ion-icon>
+
+            @if (isFavoriteLoading) {
+              Vérification...
+            } @else if (isUpdatingFavorite) {
+              Mise à jour...
+            } @else if (isFavorite) {
+              Retirer des favoris
+            } @else {
+              Ajouter aux favoris
+            }
+          </button>
+
+          @if (favoriteMessage) {
+            <p class="favorite-message" aria-live="polite">
+              {{ favoriteMessage }}
+            </p>
+          }
         </div>
       </article>
     } @else {
@@ -40,3 +87,4 @@
     }
   </main>
 </ion-content>
+
