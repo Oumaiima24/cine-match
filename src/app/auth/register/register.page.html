@@ -13,13 +13,13 @@
       </a>
     </header>
 
-    <main class="auth-main auth-main--register">
+    <main class="auth-main auth-main--wide">
       <div class="film-caption">
         <p>À l’affiche</p>
         <span>{{ featuredFilm.title }}</span>
       </div>
 
-      <section class="auth-card auth-card--register" aria-labelledby="register-title">
+      <section class="auth-card auth-card--wide" aria-labelledby="register-title">
         <h1 id="register-title">Inscription</h1>
         <form (ngSubmit)="onRegister()" [attr.aria-busy]="loading" novalidate>
           <div class="auth-photo">

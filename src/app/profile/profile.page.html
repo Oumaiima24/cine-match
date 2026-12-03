@@ -1,55 +1,74 @@
-<ion-header>
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Mon profil</ion-title>
-  </ion-toolbar>
-</ion-header>
+<ion-content class="auth-screen">
+  <div class="auth-page">
+    <img #backdrop class="auth-backdrop" [src]="featuredFilm.backdrop ?? featuredFilm.poster"
+      alt="" fetchpriority="high" (error)="backdrop.hidden = true">
 
-<ion-content class="ion-padding">
-  <div class="photo-zone">
-    <ion-avatar class="avatar" (click)="takePhoto()">
-      @if (photo) {
-        <img [src]="photo" alt="Photo de profil" />
-      } @else {
-        <div class="placeholder">Photo</div>
-      }
-    </ion-avatar>
-    <ion-button fill="outline" size="small" (click)="takePhoto()">
-      Changer la photo
-    </ion-button>
+    <header class="auth-header">
+      <a class="auth-brand" routerLink="/home">
+        <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+      <a class="catalog-link" routerLink="/home">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Accueil
+      </a>
+    </header>
+
+    <main class="auth-main auth-main--wide">
+      <div class="film-caption">
+        <p>À l’affiche</p>
+        <span>{{ featuredFilm.title }}</span>
+      </div>
+
+      <section class="auth-card auth-card--wide" aria-labelledby="profile-title">
+        <h1 id="profile-title">Mon profil</h1>
+        <form (ngSubmit)="onSave()" [attr.aria-busy]="loading" novalidate>
+          <div class="auth-photo profile-photo">
+            <button class="auth-avatar" type="button" aria-label="Changer la photo de profil" (click)="takePhoto()">
+              @if (photo) {
+                <img [src]="photo" alt="Photo de profil">
+              } @else {
+                <ion-icon [icon]="cameraIcon" aria-hidden="true"></ion-icon>
+              }
+            </button>
+            <button class="photo-button" type="button" (click)="takePhoto()">Changer la photo</button>
+          </div>
+
+          <div class="auth-fields">
+            <div class="auth-field">
+              <label for="profile-nom">Nom</label>
+              <input id="profile-nom" name="nom" type="text" autocomplete="family-name" required [(ngModel)]="nom">
+            </div>
+            <div class="auth-field">
+              <label for="profile-prenom">Prénom</label>
+              <input id="profile-prenom" name="prenom" type="text" autocomplete="given-name" required [(ngModel)]="prenom">
+            </div>
+            <div class="auth-field">
+              <label for="profile-age">Âge</label>
+              <input id="profile-age" name="age" type="number" required [(ngModel)]="age">
+            </div>
+            <div class="auth-field auth-field--wide">
+              <label for="profile-email">E-mail</label>
+              <input id="profile-email" type="email" [value]="email" readonly>
+            </div>
+          </div>
+
+          @if (errorMessage) {
+            <p class="auth-error" role="alert">{{ errorMessage }}</p>
+          }
+          @if (successMessage) {
+            <p class="profile-success" role="status">{{ successMessage }}</p>
+          }
+
+          <button class="auth-submit" type="submit" [disabled]="loading">
+            @if (loading) {
+              <ion-spinner name="dots" aria-hidden="true"></ion-spinner>
+              Enregistrement…
+            } @else {
+              Enregistrer <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            }
+          </button>
+        </form>
+      </section>
+    </main>
   </div>
-
-  <ion-item>
-    <ion-input label="Nom" labelPlacement="floating" [(ngModel)]="nom"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Prénom" labelPlacement="floating" [(ngModel)]="prenom"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="Âge" labelPlacement="floating" type="number" [(ngModel)]="age"></ion-input>
-  </ion-item>
-  <ion-item>
-    <ion-input label="E-mail" labelPlacement="floating" [value]="email" [readonly]="true"></ion-input>
-  </ion-item>
-
-  @if (errorMessage) {
-    <ion-text color="danger">
-      <p>{{ errorMessage }}</p>
-    </ion-text>
-  }
-  @if (successMessage) {
-    <ion-text color="success">
-      <p>{{ successMessage }}</p>
-    </ion-text>
-  }
-
-  <ion-button expand="block" class="ion-margin-top" (click)="onSave()" [disabled]="loading">
-    @if (loading) {
-      <ion-spinner name="dots"></ion-spinner>
-    } @else {
-      Enregistrer
-    }
-  </ion-button>
 </ion-content>

@@ -1,0 +1,67 @@
+<ion-content class="auth-screen">
+  <header class="auth-header">
+    <a class="auth-brand" routerLink="/home">
+      <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+      <span>Ciné<span class="brand-accent">Match</span></span>
+    </a>
+    <a class="catalog-link" routerLink="/home">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Accueil
+    </a>
+  </header>
+
+  <main class="auth-card admin-card users-card">
+    <h1>Gérer les utilisateurs</h1>
+
+    @if (message) {
+      <p class="profile-success" role="status">{{ message }}</p>
+    }
+    @if (error) {
+      <p class="auth-error" role="alert">{{ error }}</p>
+    }
+
+    @if (loading) {
+      <p role="status">Chargement des utilisateurs…</p>
+    } @else if (loadFailed) {
+      <p role="alert">Impossible de charger la liste des utilisateurs.</p>
+      <button class="photo-button" type="button" (click)="loadUsers()">Réessayer</button>
+    } @else if (!users.length) {
+      <p>Aucun utilisateur à afficher.</p>
+    } @else {
+      <ul class="users-list">
+        @for (user of users; track user.uid) {
+          <li class="user-row">
+            <div class="user-details">
+              <strong>{{ user.name }}</strong>
+              @if (user.email) { <small>{{ user.email }}</small> }
+              @if (user.uid === currentUserId) {
+                <small>Ton compte</small>
+              } @else if (user.isAdmin) {
+                <small>Administrateur</small>
+              }
+            </div>
+
+            <span class="user-status" [class.user-status--off]="!user.active">
+              {{ user.active ? 'Actif' : 'Désactivé' }}
+            </span>
+
+            @if (user.active && user.uid !== currentUserId) {
+              <button class="photo-button user-action" type="button" [disabled]="saving"
+                [attr.aria-label]="'Désactiver ' + user.name" (click)="selectUser(user)">
+                Désactiver
+              </button>
+            }
+            @if (selectedUser?.uid === user.uid) {
+              <div class="user-confirm">
+                <p>Désactiver le compte de {{ user.name }} ?</p>
+                <button class="photo-button" type="button" [disabled]="saving" (click)="selectedUser = null">Annuler</button>
+                <button class="photo-button user-action" type="button" [disabled]="saving" (click)="deactivate()">
+                  {{ saving ? 'Désactivation…' : 'Confirmer la désactivation' }}
+                </button>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </main>
+</ion-content>

@@ -1,0 +1,60 @@
+<ion-content class="auth-screen">
+  <header class="auth-header">
+    <a class="auth-brand" routerLink="/home">
+      <span class="brand-icon"><ion-icon name="film-outline" aria-hidden="true"></ion-icon></span>
+      <span>Ciné<span class="brand-accent">Match</span></span>
+    </a>
+    <a class="catalog-link" routerLink="/home">
+      <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon> Accueil
+    </a>
+  </header>
+
+  <main class="auth-card admin-card">
+    <h1>Ajouter un film</h1>
+    <form (ngSubmit)="save()" [attr.aria-busy]="saving" novalidate>
+      <div class="auth-fields">
+        <div class="auth-field auth-field--wide">
+          <label for="movie-title">Titre</label>
+          <input id="movie-title" name="title" maxlength="160" required [(ngModel)]="form.title">
+        </div>
+        <div class="auth-field">
+          <label for="movie-year">Année de sortie</label>
+          <input id="movie-year" name="year" type="number" min="1888" max="2100" required [(ngModel)]="form.year">
+        </div>
+        <div class="auth-field">
+          <label for="movie-minutes">Durée (min)</label>
+          <input id="movie-minutes" name="minutes" type="number" min="1" max="1440" required [(ngModel)]="form.minutes">
+        </div>
+        <div class="auth-field auth-field--wide">
+          <label for="movie-director">Réalisation</label>
+          <input id="movie-director" name="director" maxlength="160" required [(ngModel)]="form.director">
+        </div>
+        <div class="auth-field auth-field--wide">
+          <label for="movie-genres">Genres</label>
+          <input id="movie-genres" name="genres" placeholder="Action, Aventure" maxlength="320"
+            aria-describedby="movie-list-help" required [(ngModel)]="form.genres">
+        </div>
+        <div class="auth-field auth-field--wide">
+          <label for="movie-cast">Acteurs principaux</label>
+          <input id="movie-cast" name="cast" maxlength="800" aria-describedby="movie-list-help" required [(ngModel)]="form.cast">
+          <small id="movie-list-help">Sépare les genres et les noms des acteurs par des virgules.</small>
+        </div>
+        <div class="auth-field auth-field--wide">
+          <label for="movie-synopsis">Synopsis</label>
+          <textarea id="movie-synopsis" name="synopsis" rows="4" maxlength="2000" required [(ngModel)]="form.synopsis"></textarea>
+        </div>
+        <div class="auth-field auth-field--wide">
+          <label for="movie-poster">URL de l’affiche (facultatif)</label>
+          <input id="movie-poster" name="poster" type="url" maxlength="2048" placeholder="https://…" [(ngModel)]="form.poster">
+        </div>
+      </div>
+      @if (errorMessage) {
+        <p class="auth-error" role="alert">{{ errorMessage }}</p>
+      }
+      <button class="auth-submit" type="submit" [disabled]="saving">
+        {{ saving ? 'Enregistrement…' : 'Enregistrer le film' }}
+        <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+      </button>
+    </form>
+  </main>
+</ion-content>

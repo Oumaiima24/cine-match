@@ -4,15 +4,17 @@
 
     <section #showcase class="feature" aria-labelledby="feature-title">
 
-      <img
-        #banner
-        class="feature-image"
-        [src]="featured.backdrop ?? featured.poster"
-        alt=""
-        fetchpriority="high"
-        (load)="banner.hidden = false"
-        (error)="banner.hidden = true"
-      >
+      @if (featured; as film) {
+        <img
+          #banner
+          class="feature-image"
+          [src]="film.backdrop ?? film.poster"
+          alt=""
+          fetchpriority="high"
+          (load)="banner.hidden = false"
+          (error)="banner.hidden = true"
+        >
+      }
 
       <header class="site-header">
         <div class="shell header-inner">
@@ -29,13 +31,15 @@
           </a>
 
           <nav aria-label="Navigation du catalogue">
-            <button
-              type="button"
-              class="header-section"
-              (click)="showcase.scrollIntoView()"
-            >
-              À l’affiche
-            </button>
+            @if (featured) {
+              <button
+                type="button"
+                class="header-section feature-nav"
+                (click)="showcase.scrollIntoView()"
+              >
+                À l’affiche
+              </button>
+            }
 
             <button
               type="button"
@@ -57,115 +61,125 @@
         </div>
       </header>
 
-      <div class="shell feature-inner">
+      @if (featured; as currentFilm) {
+        <div class="shell feature-inner">
 
-        <div class="feature-copy" aria-live="polite">
-          <p class="feature-label">À L’AFFICHE</p>
+          <div class="feature-copy" aria-live="polite">
+            <p class="feature-label">À L’AFFICHE</p>
 
-          <h1 id="feature-title">{{ featured.title }}</h1>
+            <h1 id="feature-title">{{ currentFilm.title }}</h1>
 
-          <p class="feature-meta">
-            <span>{{ featured.year }}</span>
-            <span>{{ featured.minutes }} min</span>
-            <span>{{ featured.genres[0] }}</span>
-          </p>
+            <p class="feature-meta">
+              <span>{{ currentFilm.year }}</span>
+              <span>{{ currentFilm.minutes }} min</span>
+              <span>{{ currentFilm.genres[0] }}</span>
+            </p>
 
-          <p class="feature-summary">{{ featured.synopsis }}</p>
+            <p class="feature-summary">{{ currentFilm.synopsis }}</p>
 
-          <a
-            class="primary-action"
-            [routerLink]="['/films', featured.id]"
-            (click)="blurLink($event)"
-          >
-            Voir la fiche
-            <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-          </a>
-        </div>
+            <a
+              class="primary-action"
+              [routerLink]="['/films', currentFilm.id]"
+              (click)="blurLink($event)"
+            >
+              Voir la fiche
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            </a>
+          </div>
 
-        <div class="carousel" role="group" aria-label="Sélection de films à l’affiche">
+          <div class="carousel" role="group" aria-label="Sélection de films à l’affiche">
 
-          <div class="carousel-stack">
+            <div class="carousel-stack">
 
-            @for (offset of cardOffsets; track offset) {
-              @let index = getFeaturedIndex(offset);
-              @let film = featuredMovies[index];
+              @for (offset of cardOffsets; track offset) {
+                @let index = getFeaturedIndex(offset);
+                @let carouselFilm = featuredMovies[index];
 
-              @if (offset === 0) {
-                <a
-                  class="slide slide-center"
-                  [routerLink]="['/films', film.id]"
-                  [attr.aria-label]="'Ouvrir la fiche de ' + film.title"
-                  (click)="blurLink($event)"
-                >
-                  <img
-                    #art
-                    [src]="film.backdrop ?? film.poster"
-                    alt=""
-                    (load)="art.hidden = false"
-                    (error)="art.hidden = true"
+                @if (offset === 0) {
+                  <a
+                    class="slide slide-center"
+                    [routerLink]="['/films', carouselFilm.id]"
+                    [attr.aria-label]="'Ouvrir la fiche de ' + carouselFilm.title"
+                    (click)="blurLink($event)"
                   >
+                    <img
+                      #art
+                      [src]="carouselFilm.backdrop ?? carouselFilm.poster"
+                      alt=""
+                      (load)="art.hidden = false"
+                      (error)="art.hidden = true"
+                    >
 
-                  <span class="slide-caption">
-                    <small>{{ film.genres[0] }}</small>
-                    <strong>{{ film.title }}</strong>
-                  </span>
+                    <span class="slide-caption">
+                      <small>{{ carouselFilm.genres[0] }}</small>
+                      <strong>{{ carouselFilm.title }}</strong>
+                    </span>
 
-                  <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-                </a>
-              } @else {
+                    <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+                  </a>
+                } @else {
+                  <button
+                    type="button"
+                    class="slide slide-side"
+                    [attr.data-offset]="offset"
+                    [attr.aria-label]="'Mettre ' + carouselFilm.title + ' à l’affiche'"
+                    (click)="selectFeatured(index)"
+                  >
+                    <img
+                      #poster
+                      [src]="carouselFilm.poster"
+                      alt=""
+                      (load)="poster.hidden = false"
+                      (error)="poster.hidden = true"
+                    >
+                  </button>
+                }
+              }
+
+            </div>
+
+            @if (featuredMovies.length > 1) {
+              <div class="carousel-controls">
+
                 <button
                   type="button"
-                  class="slide slide-side"
-                  [attr.data-offset]="offset"
-                  [attr.aria-label]="'Mettre ' + film.title + ' à l’affiche'"
-                  (click)="selectFeatured(index)"
+                  class="carousel-arrow"
+                  aria-label="Film précédent"
+                  (click)="selectFeatured(getFeaturedIndex(-1))"
                 >
-                  <img
-                    #poster
-                    [src]="film.poster"
-                    alt=""
-                    (load)="poster.hidden = false"
-                    (error)="poster.hidden = true"
-                  >
+                  <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
                 </button>
-              }
+
+                @for (carouselFilm of featuredMovies; track carouselFilm.id; let index = $index) {
+                  <button
+                    type="button"
+                    class="carousel-dot"
+                    [attr.aria-label]="'Sélectionner ' + carouselFilm.title"
+                    [attr.aria-pressed]="index === selectedFeatureIndex"
+                    (click)="selectFeatured(index)"
+                  ></button>
+                }
+
+                <button
+                  type="button"
+                  class="carousel-arrow"
+                  aria-label="Film suivant"
+                  (click)="selectFeatured(getFeaturedIndex(1))"
+                >
+                  <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+                </button>
+
+              </div>
             }
-
-          </div>
-
-          <div class="carousel-controls">
-
-            <button
-              type="button"
-              class="carousel-arrow"
-              aria-label="Film précédent"
-              (click)="selectFeatured(getFeaturedIndex(-1))"
-            >
-              <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
-            </button>
-
-            @for (film of featuredMovies; track film.id; let index = $index) {
-              <button
-                type="button"
-                class="carousel-dot"
-                [attr.aria-label]="'Sélectionner ' + film.title"
-                [attr.aria-pressed]="index === selectedFeatureIndex"
-                (click)="selectFeatured(index)"
-              ></button>
-            }
-
-            <button
-              type="button"
-              class="carousel-arrow"
-              aria-label="Film suivant"
-              (click)="selectFeatured(getFeaturedIndex(1))"
-            >
-              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-            </button>
 
           </div>
         </div>
-      </div>
+      } @else {
+        <div class="shell feature-empty">
+          <h1 id="feature-title">Catalogue de films</h1>
+        </div>
+      }
+
     </section>
 
     <section
@@ -215,14 +229,35 @@
 
         </div>
 
-        <p class="result-count" aria-live="polite">
-          {{ visibleMovies.length }}
-          {{ visibleMovies.length === 1 ? 'film' : 'films' }}
-        </p>
+        @if (!loading && !loadError) {
+          <p class="result-count" aria-live="polite">
+            {{ visibleMovies.length }}
+            {{ visibleMovies.length === 1 ? 'film' : 'films' }}
+          </p>
+        }
 
       </div>
 
-      @if (visibleMovies.length) {
+      @if (loading) {
+        <p class="empty-state" role="status">
+          Chargement du catalogue…
+        </p>
+      } @else if (loadError) {
+        <div class="empty-state" role="alert">
+          <p>Impossible de charger le catalogue.</p>
+          <button
+            type="button"
+            class="secondary-action"
+            (click)="loadMovies()"
+          >
+            Réessayer
+          </button>
+        </div>
+      } @else if (!featuredMovies.length) {
+        <p class="empty-state">
+          Aucun film dans le catalogue pour le moment.
+        </p>
+      } @else if (visibleMovies.length) {
 
         <ul class="movie-grid">
 
@@ -302,4 +337,5 @@
   </footer>
 
 </ion-content>
+
 

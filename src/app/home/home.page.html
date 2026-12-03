@@ -19,12 +19,13 @@
         (click)="blurLink($event)"
       >
         <span class="brand-icon">
-          <ion-icon name="film-outline"></ion-icon>
+          <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
         </span>
         <span>Ciné<span class="brand-accent">Match</span></span>
       </a>
 
-      <nav class="home-navigation">
+      <nav class="home-navigation" aria-label="Navigation principale">
+
         <a routerLink="/films" (click)="blurLink($event)">
           Catalogue
         </a>
@@ -34,13 +35,29 @@
           class="favorites-nav"
           (click)="blurLink($event)"
         >
-          <ion-icon name="heart-outline"></ion-icon>
+          <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
           Mes favoris
         </a>
 
         <button type="button" (click)="goToProfile($event)">
           Profil
         </button>
+
+        @if (isAdmin) {
+          <a
+            routerLink="/admin/films/nouveau"
+            (click)="blurLink($event)"
+          >
+            Ajouter un film
+          </a>
+
+          <a
+            routerLink="/admin/utilisateurs"
+            (click)="blurLink($event)"
+          >
+            Gérer les utilisateurs
+          </a>
+        }
 
         <button
           type="button"
@@ -49,12 +66,14 @@
         >
           Déconnexion
         </button>
+
       </nav>
     </header>
 
     <!-- Présentation principale -->
     <main>
       <section class="home-hero">
+
         <div class="hero-content">
 
           <p class="hero-eyebrow">
@@ -81,7 +100,7 @@
               (click)="blurLink($event)"
             >
               Explorer les films
-              <ion-icon name="arrow-forward-outline"></ion-icon>
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
             </a>
 
             <a
@@ -89,7 +108,7 @@
               routerLink="/favorites"
               (click)="blurLink($event)"
             >
-              <ion-icon name="heart-outline"></ion-icon>
+              <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
               Mes favoris
             </a>
           </div>
@@ -98,11 +117,13 @@
             <span class="note-line"></span>
             TON PROCHAIN COUP DE CŒUR T'ATTEND
           </div>
+
         </div>
 
         <!-- Film mis en avant -->
         <div class="hero-featured">
           <div class="featured-poster">
+
             <img
               #poster
               [src]="featuredFilm.poster"
@@ -118,12 +139,24 @@
                 {{ featuredFilm.minutes }} min
               </p>
             </div>
+
+            <a
+              class="card-link"
+              [routerLink]="['/films', featuredFilm.id]"
+              (click)="blurLink($event)"
+            >
+              Voir la fiche
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            </a>
+
           </div>
         </div>
+
       </section>
 
       <!-- Présentation des fonctionnalités -->
       <section class="home-discover">
+
         <div class="discover-heading">
           <div>
             <p class="section-eyebrow">TON EXPÉRIENCE CINÉMATCH</p>
@@ -143,7 +176,7 @@
             (click)="blurLink($event)"
           >
             <span class="discover-icon">
-              <ion-icon name="film-outline"></ion-icon>
+              <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
             </span>
 
             <h3>Explore les films</h3>
@@ -153,7 +186,7 @@
 
             <span class="card-link">
               Découvrir
-              <ion-icon name="arrow-forward-outline"></ion-icon>
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
             </span>
           </a>
 
@@ -163,7 +196,7 @@
             (click)="blurLink($event)"
           >
             <span class="discover-icon">
-              <ion-icon name="heart-outline"></ion-icon>
+              <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
             </span>
 
             <h3>Garde tes favoris</h3>
@@ -173,13 +206,13 @@
 
             <span class="card-link">
               Ma collection
-              <ion-icon name="arrow-forward-outline"></ion-icon>
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
             </span>
           </a>
 
           <div class="discover-card coming-soon">
             <span class="discover-icon">
-              <ion-icon name="sparkles-outline"></ion-icon>
+              <ion-icon name="sparkles-outline" aria-hidden="true"></ion-icon>
             </span>
 
             <h3>Découvre ton match</h3>
@@ -202,4 +235,5 @@
 
   </div>
 </ion-content>
+
 

@@ -9,6 +9,7 @@ export interface Movie {
   readonly synopsis: string;
   readonly poster: string;
   readonly backdrop?: string;
+  readonly order?: number;
 }
 
 const posters = 'https://image.tmdb.org/t/p/w500';

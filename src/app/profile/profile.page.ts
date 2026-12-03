@@ -1,47 +1,21 @@
 import { Component, ChangeDetectorRef } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import {
-  IonContent,
-  IonHeader,
-  IonTitle,
-  IonToolbar,
-  IonButtons,
-  IonBackButton,
-  IonItem,
-  IonInput,
-  IonButton,
-  IonText,
-  IonAvatar,
-  IonSpinner,
-} from '@ionic/angular';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent, IonIcon, IonSpinner } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { cameraOutline } from 'ionicons/icons';
 import { AuthService } from '../auth/auth.service';
+import { movies } from '../films/movie-catalog';
 
 @Component({
   selector: 'app-profile',
   templateUrl: './profile.page.html',
-  styleUrls: ['./profile.page.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    IonContent,
-    IonHeader,
-    IonTitle,
-    IonToolbar,
-    IonButtons,
-    IonBackButton,
-    IonItem,
-    IonInput,
-    IonButton,
-    IonText,
-    IonAvatar,
-    IonSpinner,
-  ],
+  imports: [FormsModule, RouterLink, IonContent, IonIcon, IonSpinner],
 })
 export class ProfilePage {
+  readonly featuredFilm = movies[0];
+  readonly cameraIcon = cameraOutline;
   uid = '';
   nom = '';
   prenom = '';

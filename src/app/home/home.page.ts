@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 
 import {
@@ -21,10 +21,38 @@ export class HomePage {
   // Film utilisé dans la présentation principale
   featuredFilm: Movie = movies[0];
 
+  // Vérifier si l'utilisateur connecté est administrateur
+  isAdmin = false;
+
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private changeDetector: ChangeDetectorRef
   ) {}
+
+  // Vérifier le rôle de l'utilisateur à chaque entrée sur la page
+  async ionViewWillEnter(): Promise<void> {
+    this.isAdmin = false;
+
+    try {
+      const user = await this.authService.getCurrentUser();
+
+      this.isAdmin = user
+        ? await this.authService.isActiveAdmin(user.uid)
+        : false;
+
+    } catch (error) {
+      console.error(
+        '[Home Page] Erreur lors de la vérification du rôle :',
+        error
+      );
+
+      this.isAdmin = false;
+
+    } finally {
+      this.changeDetector.markForCheck();
+    }
+  }
 
   // Retirer le focus avant de quitter la page
   blurLink(event: MouseEvent): void {
@@ -38,7 +66,7 @@ export class HomePage {
   // Accéder au profil
   goToProfile(event: MouseEvent): void {
     this.blurLink(event);
-    this.router.navigate(['/profile']);
+    void this.router.navigate(['/profile']);
   }
 
   // Déconnexion de l'utilisateur
@@ -56,5 +84,6 @@ export class HomePage {
     }
   }
 }
+
 
 
