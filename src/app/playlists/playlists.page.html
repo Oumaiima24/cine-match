@@ -1,0 +1,271 @@
+
+<ion-content class="playlists-screen">
+  <div class="playlists-page">
+
+    <header class="playlists-header">
+      <a class="playlists-brand" routerLink="/films">
+        <span class="brand-icon">
+          <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+        </span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+
+      <a class="catalog-link" routerLink="/films">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Catalogue
+      </a>
+    </header>
+
+    <main class="playlists-main">
+
+      <!-- Introduction -->
+      <section class="playlists-intro">
+        <div>
+          <p class="eyebrow">TON CINÉMA, TES RÈGLES</p>
+
+          <h1>Mes <span>playlists.</span></h1>
+
+          <p class="intro-description">
+            Organise tes films préférés et crée des collections
+            qui te ressemblent.
+          </p>
+        </div>
+
+        @if (!isLoading && !errorMessage) {
+          <div class="playlists-counter">
+            <strong>{{ playlists.length }}</strong>
+            <span>
+              {{ playlists.length > 1 ? 'PLAYLISTS' : 'PLAYLIST' }}
+            </span>
+          </div>
+        }
+      </section>
+
+      <!-- Actions -->
+      <section class="playlists-actions">
+        <div>
+          <h2>Ta collection</h2>
+          <p>Retrouve toutes tes sélections au même endroit.</p>
+        </div>
+
+        <button
+          type="button"
+          class="gold-button"
+          (click)="openCreateForm()"
+        >
+          <ion-icon name="add-outline"></ion-icon>
+          Créer une playlist
+        </button>
+      </section>
+
+      <!-- Message de succès -->
+      @if (successMessage) {
+        <div class="success-message" role="status">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          {{ successMessage }}
+        </div>
+      }
+
+      <!-- Chargement -->
+      @if (isLoading) {
+        <section class="playlists-state">
+          <ion-icon name="albums-outline"></ion-icon>
+          <h2>Préparation de tes collections...</h2>
+          <p>Nous retrouvons tes playlists.</p>
+        </section>
+      }
+
+      <!-- Erreur de chargement -->
+      @else if (errorMessage && !showCreateForm) {
+        <section class="playlists-state">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <h2>Une erreur est survenue</h2>
+          <p>{{ errorMessage }}</p>
+
+          <button
+            type="button"
+            class="gold-button"
+            (click)="loadPlaylists()"
+          >
+            Réessayer
+          </button>
+        </section>
+      }
+
+      <!-- Aucune playlist -->
+      @else if (playlists.length === 0) {
+        <section class="playlists-empty">
+
+          <div class="empty-icon">
+            <ion-icon name="albums-outline"></ion-icon>
+          </div>
+
+          <p class="eyebrow">À TOI DE JOUER</p>
+
+          <h2>Ta première collection t'attend.</h2>
+
+          <p>
+            Crée ta première playlist et rassemble les films
+            selon tes envies : soirées cinéma, science-fiction,
+            classiques ou coups de cœur.
+          </p>
+
+          <button
+            type="button"
+            class="gold-button"
+            (click)="openCreateForm()"
+          >
+            <ion-icon name="add-outline"></ion-icon>
+            Créer ma première playlist
+          </button>
+
+        </section>
+      }
+
+      <!-- Liste des playlists -->
+      @else {
+        <section class="playlists-grid" aria-label="Mes playlists">
+
+          @for (playlist of playlists; track playlist.id) {
+            <article class="playlist-card">
+
+              <div class="playlist-artwork">
+                <div class="artwork-decoration artwork-decoration-one">
+                  <ion-icon name="film-outline"></ion-icon>
+                </div>
+
+                <div class="artwork-decoration artwork-decoration-two">
+                  <ion-icon name="videocam-outline"></ion-icon>
+                </div>
+
+                <div class="artwork-center">
+                  <ion-icon name="albums-outline"></ion-icon>
+                </div>
+
+                <span class="artwork-count">
+                  {{ playlist.movieIds.length }}
+                  {{ playlist.movieIds.length > 1 ? 'FILMS' : 'FILM' }}
+                </span>
+              </div>
+
+              <div class="playlist-info">
+
+                <div class="playlist-details">
+                  <p class="playlist-label">MA COLLECTION</p>
+                  <h3>{{ playlist.name }}</h3>
+
+                  <p class="playlist-count">
+                    <ion-icon name="film-outline"></ion-icon>
+                    {{ playlist.movieIds.length }}
+                    {{ playlist.movieIds.length > 1 ? 'films ajoutés' : 'film ajouté' }}
+                  </p>
+                </div>
+
+                <span class="playlist-icon">
+                  <ion-icon name="chevron-forward-outline"></ion-icon>
+                </span>
+
+              </div>
+
+            </article>
+          }
+
+        </section>
+      }
+
+      <footer class="playlists-footer">
+        <span>CINÉMATCH</span>
+        <p>YOUR NEXT FAVORITE MOVIE IS WAITING.</p>
+      </footer>
+
+    </main>
+
+    <!-- Fenêtre de création -->
+    @if (showCreateForm) {
+      <div
+        class="modal-backdrop"
+        (click)="closeCreateForm()"
+      >
+        <section
+          class="create-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-title"
+          (click)="$event.stopPropagation()"
+        >
+
+          <button
+            type="button"
+            class="close-modal"
+            aria-label="Fermer"
+            (click)="closeCreateForm()"
+          >
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+
+          <div class="modal-icon">
+            <ion-icon name="albums-outline"></ion-icon>
+          </div>
+
+          <p class="eyebrow">NOUVELLE COLLECTION</p>
+
+          <h2 id="create-title">Crée ta playlist.</h2>
+
+          <p class="modal-description">
+            Donne un nom à ta collection et commence à organiser
+            ton univers cinématographique.
+          </p>
+
+          <form (ngSubmit)="createPlaylist()">
+
+            <label for="playlist-name">Nom de la playlist</label>
+
+            <input
+              id="playlist-name"
+              type="text"
+              name="playlistName"
+              [(ngModel)]="playlistName"
+              placeholder="Ex. Mes films préférés..."
+              maxlength="50"
+              required
+              autocomplete="off"
+            >
+
+            @if (errorMessage && showCreateForm) {
+              <p class="form-error" role="alert">
+                {{ errorMessage }}
+              </p>
+            }
+
+            <div class="modal-actions">
+              <button
+                type="button"
+                class="cancel-button"
+                (click)="closeCreateForm()"
+                [disabled]="isCreating"
+              >
+                Annuler
+              </button>
+
+              <button
+                type="submit"
+                class="gold-button"
+                [disabled]="isCreating || !playlistName.trim()"
+              >
+                @if (isCreating) {
+                  Création...
+                } @else {
+                  <ion-icon name="add-outline"></ion-icon>
+                  Créer
+                }
+              </button>
+            </div>
+
+          </form>
+
+        </section>
+      </div>
+    }
+
+  </div>
+</ion-content>

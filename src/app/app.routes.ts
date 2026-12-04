@@ -1,3 +1,4 @@
+
 import type { Routes } from '@angular/router';
 import { authGuard } from './auth/auth.guard';
 
@@ -34,6 +35,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () =>
       import('./favorites/favorites.page').then((m) => m.FavoritesPage),
+  },
+  {
+    path: 'playlists',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./playlists/playlists.page').then((m) => m.PlaylistsPage),
   },
   {
     path: '',
