@@ -2,7 +2,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnInit,
 } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
@@ -26,7 +25,7 @@ import {
   templateUrl: './playlists.page.html',
   styleUrl: './playlists.page.scss',
 })
-export class PlaylistsPage implements OnInit {
+export class PlaylistsPage {
 
   // Playlists de l'utilisateur connecté
   playlists: Playlist[] = [];
@@ -55,8 +54,8 @@ export class PlaylistsPage implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
-  // Initialisation de la page
-  async ngOnInit(): Promise<void> {
+  // Recharger les playlists chaque fois que l'utilisateur ouvre la page
+  async ionViewWillEnter(): Promise<void> {
     await this.loadPlaylists();
   }
 
@@ -81,7 +80,6 @@ export class PlaylistsPage implements OnInit {
         error
       );
 
-      this.playlists = [];
       this.errorMessage =
         'Impossible de charger tes playlists. Réessaie.';
 
@@ -299,5 +297,3 @@ export class PlaylistsPage implements OnInit {
     }
   }
 }
-
-

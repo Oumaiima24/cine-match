@@ -792,6 +792,68 @@ a {
     border-color 0.3s;
 }
 
+
+/* ═══════════════════════════════════════
+   ACTION : RETIRER UN FILM DE LA PLAYLIST
+══════════════════════════════════════ */
+
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.row-item > .row {
+  flex: 1 1 auto;
+  min-width: 0;
+  border-bottom: 0;
+}
+
+.remove-movie-btn {
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(247, 242, 233, 0.06);
+  color: #F08080;
+  font-size: 30px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.remove-movie-btn:hover {
+  color: white;
+  background: #B94343;
+  border-color: #B94343;
+  transform: scale(1.08);
+}
+
+.remove-movie-btn:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+}
+
+@media (max-width: 650px) {
+  .row-item {
+    gap: 8px;
+  }
+
+  .remove-movie-btn {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 26px;
+  }
+}
+
 /* ═══════════════════════════════════════
    SPOTLIGHT
 ═══════════════════════════════════════ */

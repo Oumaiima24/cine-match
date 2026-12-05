@@ -47,7 +47,7 @@
           class="playlists-nav"
           (click)="blurLink($event)"
         >
-          <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+          <span class="playlist-symbol" aria-hidden="true">▤</span>
           Mes playlists
         </a>
 
@@ -136,7 +136,7 @@
               routerLink="/playlists"
               (click)="blurLink($event)"
             >
-              <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+              <span class="playlist-symbol" aria-hidden="true">▤</span>
               Mes playlists
             </a>
 
@@ -250,7 +250,7 @@
             (click)="blurLink($event)"
           >
             <span class="discover-icon">
-              <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+              <span class="playlist-symbol" aria-hidden="true">▤</span>
             </span>
 
             <h3>Crée tes playlists</h3>
@@ -292,6 +292,3 @@
 
   </div>
 </ion-content>
-
-
-

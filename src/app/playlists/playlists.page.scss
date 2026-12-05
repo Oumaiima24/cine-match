@@ -307,11 +307,13 @@
     place-items: center;
     width: 44px;
     height: 44px;
-    border: 1px solid #ffffff20;
+    border: 1px solid #f5cb5960;
     border-radius: 13px;
-    background: #ffffff0b;
-    color: #ffffff80;
-    font-size: 20px;
+    background: #101419a8;
+    color: #f5cb59;
+    font-size: 21px;
+    box-shadow: 0 6px 18px #0005;
+    opacity: .95;
   }
 
   .artwork-decoration-one {
@@ -386,17 +388,31 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 36px;
-    height: 36px;
-    border: 1px solid #f5cb5940;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--gold);
     border-radius: 50%;
-    color: var(--gold);
-    font-size: 18px;
-    transition: transform .2s ease;
+    background: var(--gold);
+    color: #101419;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 5px 18px #f5cb5930;
+    transition:
+      transform .22s ease,
+      background .22s ease,
+      box-shadow .22s ease;
   }
 
   .playlist-card:hover .playlist-icon {
-    transform: translateX(4px);
+    transform: translateX(4px) scale(1.06);
+    background: #ffdb78;
+    box-shadow: 0 7px 22px #f5cb5950;
+  }
+
+  .playlist-icon span {
+    display: block;
+    transform: translateY(-1px);
   }
 
   /* EMPTY AND LOADING STATES */

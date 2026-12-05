@@ -245,6 +245,7 @@
       } @else if (loadError) {
         <div class="empty-state" role="alert">
           <p>Impossible de charger le catalogue.</p>
+
           <button
             type="button"
             class="secondary-action"
@@ -264,41 +265,54 @@
           @for (movie of visibleMovies; track movie.id) {
             <li>
 
-              <a
-                class="movie-card"
-                [routerLink]="['/films', movie.id]"
-                (click)="blurLink($event)"
-              >
+              <div class="movie-card-wrapper">
 
-                <div class="poster">
-                  <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+                <a
+                  class="movie-card"
+                  [routerLink]="['/films', movie.id]"
+                  (click)="blurLink($event)"
+                >
 
-                  <img
-                    #poster
-                    [src]="movie.poster"
-                    alt=""
-                    loading="lazy"
-                    (error)="poster.hidden = true"
-                  >
-                </div>
+                  <div class="poster">
+                    <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
 
-                <div class="card-caption">
-                  <h3>{{ movie.title }}</h3>
+                    <img
+                      #poster
+                      [src]="movie.poster"
+                      alt=""
+                      loading="lazy"
+                      (error)="poster.hidden = true"
+                    >
+                  </div>
 
-                  <ion-icon
-                    name="arrow-forward-outline"
-                    class="card-arrow"
-                    aria-hidden="true"
-                  ></ion-icon>
+                  <div class="card-caption">
+                    <h3>{{ movie.title }}</h3>
 
-                  <p>
-                    {{ movie.year }}
-                    <span>·</span>
-                    {{ movie.genres[0] }}
-                  </p>
-                </div>
+                    <ion-icon
+                      name="arrow-forward-outline"
+                      class="card-arrow"
+                      aria-hidden="true"
+                    ></ion-icon>
 
-              </a>
+                    <p>
+                      {{ movie.year }}
+                      <span>·</span>
+                      {{ movie.genres[0] }}
+                    </p>
+                  </div>
+
+                </a>
+
+                <button
+                  type="button"
+                  class="playlist-icon-button"
+                  [attr.aria-label]="'Ajouter ' + movie.title + ' à une playlist'"
+                  (click)="$event.preventDefault(); $event.stopPropagation(); openPlaylistModal(movie)"
+                >
+                  <span aria-hidden="true">+</span>
+                </button>
+
+              </div>
 
             </li>
           }
@@ -336,6 +350,158 @@
     Ce projet utilise TMDB sans être approuvé ni certifié par TMDB.
   </footer>
 
+  <!-- Fenêtre personnalisée d'ajout à une playlist -->
+  @if (playlistModalOpen) {
+    <div
+      class="playlist-modal-backdrop"
+      (click)="closePlaylistModal()"
+      (keydown.escape)="closePlaylistModal()"
+    >
+      <section
+        class="playlist-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="playlist-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+
+        <div class="playlist-modal-header">
+          <div>
+            <span class="playlist-modal-eyebrow">CINÉMATCH COLLECTION</span>
+
+            <h2 id="playlist-modal-title">Ajouter à une playlist</h2>
+
+            @if (selectedMovieForPlaylist; as selectedMovie) {
+              <p>Choisis où ajouter « {{ selectedMovie.title }} ».</p>
+            }
+          </div>
+
+          <button
+            type="button"
+            class="playlist-modal-close"
+            aria-label="Fermer"
+            (click)="closePlaylistModal()"
+          >
+            ×
+          </button>
+        </div>
+
+        <div class="playlist-modal-body">
+
+          @if (loadingPlaylists) {
+            <div class="playlist-modal-state">
+              <span class="playlist-loading-spinner"></span>
+              <p>Chargement de tes playlists…</p>
+            </div>
+
+          } @else if (playlistError) {
+            <div class="playlist-modal-state playlist-error">
+              <p>{{ playlistMessage }}</p>
+            </div>
+
+          } @else if (!playlists.length) {
+            <div class="playlist-modal-state">
+              <span class="playlist-empty-icon">＋</span>
+
+              <h3>Aucune playlist pour le moment</h3>
+
+              <p>Crée ta première playlist pour organiser tes films.</p>
+
+              <a
+                routerLink="/playlists"
+                class="playlist-create-link"
+                (click)="closePlaylistModal()"
+              >
+                Découvrir mes playlists
+                <span>→</span>
+              </a>
+            </div>
+
+          } @else {
+            <p class="playlist-list-label">MES PLAYLISTS</p>
+
+            <div class="playlist-options">
+              @for (playlist of playlists; track playlist.id) {
+                <button
+                  type="button"
+                  class="playlist-option"
+                  [class.selected]="selectedPlaylistId === playlist.id"
+                  [attr.aria-pressed]="selectedPlaylistId === playlist.id"
+                  [disabled]="addingToPlaylist || !!playlistMessage"
+                  (click)="selectPlaylist(playlist.id)"
+                >
+                  <span class="playlist-option-icon">
+                    <ion-icon name="list-outline" aria-hidden="true"></ion-icon>
+                  </span>
+
+                  <span class="playlist-option-info">
+                    <strong>{{ playlist.name }}</strong>
+
+                    <small>
+                      {{ playlist.movieIds.length }}
+                      {{ playlist.movieIds.length === 1 ? 'film' : 'films' }}
+                    </small>
+                  </span>
+
+                  <span class="playlist-option-check">
+                    @if (selectedPlaylistId === playlist.id) {
+                      ✓
+                    }
+                  </span>
+                </button>
+              }
+            </div>
+          }
+
+          @if (playlistMessage) {
+            <div
+              class="playlist-feedback"
+              [class.error]="playlistError"
+              role="status"
+            >
+              <span>{{ playlistError ? '!' : '✓' }}</span>
+              {{ playlistMessage }}
+            </div>
+          }
+
+        </div>
+
+        <div class="playlist-modal-footer">
+          @if (playlistMessage && !playlistError) {
+            <button
+              type="button"
+              class="playlist-confirm-button"
+              (click)="closePlaylistModal()"
+            >
+              Terminé
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="playlist-cancel-button"
+              [disabled]="addingToPlaylist"
+              (click)="closePlaylistModal()"
+            >
+              Annuler
+            </button>
+
+            <button
+              type="button"
+              class="playlist-confirm-button"
+              [disabled]="!selectedPlaylistId || addingToPlaylist || loadingPlaylists || !!playlistMessage"
+              (click)="confirmAddToPlaylist()"
+            >
+              @if (addingToPlaylist) {
+                Ajout en cours…
+              } @else {
+                Ajouter à la playlist
+              }
+            </button>
+          }
+        </div>
+
+      </section>
+    </div>
+  }
+
 </ion-content>
-
-

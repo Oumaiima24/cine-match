@@ -85,6 +85,56 @@ export class PlaylistDetailPage implements OnInit {
     this.activeMovie = movie;
   }
 
+  // Retirer un film de la playlist
+  async removeMovie(movie: Movie): Promise<void> {
+    if (!this.playlist) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Retirer "${movie.title}" de cette playlist ?`
+  );
+
+   if (!confirmed) {
+    return;
+  }
+
+  try {
+    await this.playlistService.removeMovieFromPlaylist(
+      this.playlist.id,
+      movie.id
+    );
+
+    // Mettre à jour les données locales
+    this.playlist.movieIds = this.playlist.movieIds.filter(
+      (id) => id !== movie.id
+    );
+
+    this.playlistMovies = this.playlistMovies.filter(
+      (item) => item.id !== movie.id
+    );
+
+    // Mettre à jour l'éventail des affiches
+    this.fanMovies = this.playlistMovies.slice(0, 5);
+
+    // Mettre à jour les images d'arrière-plan
+    this.backdropMovies = this.playlistMovies.length > 0
+      ? this.playlistMovies
+      : (movies[0] ? [movies[0]] : []);
+
+    // Si le film retiré était sélectionné, sélectionner le premier restant
+    if (this.activeMovie?.id === movie.id) {
+      this.activeMovie = this.playlistMovies[0] ?? movies[0];
+    }
+
+    this.cdr.detectChanges();
+
+  } catch (error) {
+    console.error('[Playlist Detail] Erreur lors du retrait :', error);
+    window.alert('Impossible de retirer ce film. Réessaie.');
+  }
+  }
+
   // Initialisation de la page
   async ngOnInit(): Promise<void> {
     const playlistId = this.route.snapshot.paramMap.get('id');
