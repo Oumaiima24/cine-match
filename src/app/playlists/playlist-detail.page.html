@@ -1,3 +1,4 @@
+
 <ion-content class="detail-screen">
   <div class="shell">
 
@@ -195,38 +196,54 @@
           } @else {
             <div class="program-grid">
 
-              <!-- Liste typographique -->
+              <!-- Liste des films avec action de suppression -->
               <nav class="reel" aria-label="Films de la playlist">
+
                 @for (movie of playlistMovies; track movie.id; let i = $index) {
-                  <a
-                    class="row"
-                    [class.is-active]="movie.id === activeMovie?.id"
-                    [routerLink]="['/films', movie.id]"
-                    (mouseenter)="setActive(movie)"
-                    (focus)="setActive(movie)"
-                    (touchstart)="setActive(movie)"
-                  >
-                    <span class="row-no">
-                      {{ (i + 1).toString().padStart(2, '0') }}
-                    </span>
+                  <div class="row-item">
 
-                    <img
-                      class="row-thumb"
-                      [src]="movie.poster"
-                      [alt]="'Affiche de ' + movie.title"
-                      loading="lazy"
-                    />
-
-                    <span class="row-body">
-                      <span class="row-title">{{ movie.title }}</span>
-                      <span class="row-meta">
-                        {{ movie.year }} · {{ movie.genres.join(' / ') }}
+                    <a
+                      class="row"
+                      [class.is-active]="movie.id === activeMovie?.id"
+                      [routerLink]="['/films', movie.id]"
+                      (mouseenter)="setActive(movie)"
+                      (focus)="setActive(movie)"
+                      (touchstart)="setActive(movie)"
+                    >
+                      <span class="row-no">
+                        {{ (i + 1).toString().padStart(2, '0') }}
                       </span>
-                    </span>
 
-                    <span class="row-go">↗</span>
-                  </a>
+                      <img
+                        class="row-thumb"
+                        [src]="movie.poster"
+                        [alt]="'Affiche de ' + movie.title"
+                        loading="lazy"
+                      />
+
+                      <span class="row-body">
+                        <span class="row-title">{{ movie.title }}</span>
+                        <span class="row-meta">
+                          {{ movie.year }} · {{ movie.genres.join(' / ') }}
+                        </span>
+                      </span>
+
+                      <span class="row-go">↗</span>
+                    </a>
+
+                    <!-- Retirer uniquement ce film de la playlist -->
+                    <button
+                     type="button"
+                     class="remove-movie-btn"
+                     [attr.aria-label]="'Retirer ' + movie.title + ' de la playlist'"
+                     title="Retirer de la playlist"
+                     (click)="removeMovie(movie)"
+                    >
+                     <span aria-hidden="true">×</span>
+                    </button>
+                  </div>
                 }
+
               </nav>
 
               <!-- Affiche spotlight -->
