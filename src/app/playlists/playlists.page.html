@@ -50,6 +50,7 @@
           type="button"
           class="gold-button"
           (click)="openCreateForm()"
+          [disabled]="isCreating || isUpdating || !!deletingPlaylistId"
         >
           <ion-icon name="add-outline"></ion-icon>
           Créer une playlist
@@ -64,29 +65,19 @@
         </div>
       }
 
+      <!-- Erreur -->
+      @if (errorMessage && !showCreateForm) {
+        <div class="form-error" role="alert">
+          {{ errorMessage }}
+        </div>
+      }
+
       <!-- Chargement -->
       @if (isLoading) {
         <section class="playlists-state">
           <ion-icon name="albums-outline"></ion-icon>
           <h2>Préparation de tes collections...</h2>
           <p>Nous retrouvons tes playlists.</p>
-        </section>
-      }
-
-      <!-- Erreur de chargement -->
-      @else if (errorMessage && !showCreateForm) {
-        <section class="playlists-state">
-          <ion-icon name="alert-circle-outline"></ion-icon>
-          <h2>Une erreur est survenue</h2>
-          <p>{{ errorMessage }}</p>
-
-          <button
-            type="button"
-            class="gold-button"
-            (click)="loadPlaylists()"
-          >
-            Réessayer
-          </button>
         </section>
       }
 
@@ -122,49 +113,136 @@
         <section class="playlists-grid" aria-label="Mes playlists">
 
           @for (playlist of playlists; track playlist.id) {
-            <a
-              class="playlist-card"
-              [routerLink]="['/playlists', playlist.id]"
-              [attr.aria-label]="'Ouvrir la playlist ' + playlist.name"
-            >
 
-              <div class="playlist-artwork">
-                <div class="artwork-decoration artwork-decoration-one">
-                  <ion-icon name="film-outline"></ion-icon>
-                </div>
+            <article class="playlist-card-wrapper">
 
-                <div class="artwork-decoration artwork-decoration-two">
-                  <ion-icon name="videocam-outline"></ion-icon>
-                </div>
+              <!-- Carte cliquable -->
+              <a
+                class="playlist-card"
+                [routerLink]="['/playlists', playlist.id]"
+                [attr.aria-label]="'Ouvrir la playlist ' + playlist.name"
+              >
 
-                <div class="artwork-center">
-                  <ion-icon name="albums-outline"></ion-icon>
-                </div>
-
-                <span class="artwork-count">
-                  {{ playlist.movieIds.length }}
-                  {{ playlist.movieIds.length > 1 ? 'FILMS' : 'FILM' }}
-                </span>
-              </div>
-
-              <div class="playlist-info">
-                <div class="playlist-details">
-                  <p class="playlist-label">MA COLLECTION</p>
-                  <h3>{{ playlist.name }}</h3>
-
-                  <p class="playlist-count">
+                <div class="playlist-artwork">
+                  <div class="artwork-decoration artwork-decoration-one">
                     <ion-icon name="film-outline"></ion-icon>
+                  </div>
+
+                  <div class="artwork-decoration artwork-decoration-two">
+                    <ion-icon name="videocam-outline"></ion-icon>
+                  </div>
+
+                  <div class="artwork-center">
+                    <ion-icon name="albums-outline"></ion-icon>
+                  </div>
+
+                  <span class="artwork-count">
                     {{ playlist.movieIds.length }}
-                    {{ playlist.movieIds.length > 1 ? 'films ajoutés' : 'film ajouté' }}
-                  </p>
+                    {{ playlist.movieIds.length > 1 ? 'FILMS' : 'FILM' }}
+                  </span>
                 </div>
 
-                <span class="playlist-icon">
-                  <ion-icon name="chevron-forward-outline"></ion-icon>
-                </span>
+                <div class="playlist-info">
+                  <div class="playlist-details">
+                    <p class="playlist-label">MA COLLECTION</p>
+                    <h3>{{ playlist.name }}</h3>
+
+                    <p class="playlist-count">
+                      <ion-icon name="film-outline"></ion-icon>
+                      {{ playlist.movieIds.length }}
+                      {{ playlist.movieIds.length > 1 ? 'films ajoutés' : 'film ajouté' }}
+                    </p>
+                  </div>
+
+                  <span class="playlist-icon">
+                    <ion-icon name="chevron-forward-outline"></ion-icon>
+                  </span>
+                </div>
+
+              </a>
+
+              <!-- Actions de la playlist -->
+              <div class="playlist-management">
+
+                <button
+                  type="button"
+                  class="playlist-edit-button"
+                  (click)="startEdit(playlist)"
+                  [disabled]="isUpdating || !!deletingPlaylistId"
+                  aria-label="Modifier la playlist"
+                >
+                  <ion-icon name="create-outline"></ion-icon>
+                  Modifier
+                </button>
+
+                <button
+                  type="button"
+                  class="playlist-delete-button"
+                  (click)="deletePlaylist(playlist)"
+                  [disabled]="isUpdating || !!deletingPlaylistId"
+                  aria-label="Supprimer la playlist"
+                >
+                  @if (deletingPlaylistId === playlist.id) {
+                    Suppression...
+                  } @else {
+                    <ion-icon name="trash-outline"></ion-icon>
+                    Supprimer
+                  }
+                </button>
+
               </div>
 
-            </a>
+              <!-- Formulaire de modification -->
+              @if (editingPlaylistId === playlist.id) {
+                <form
+                  class="edit-playlist-form"
+                  (ngSubmit)="updatePlaylist()"
+                >
+
+                  <label [for]="'edit-playlist-' + playlist.id">
+                    Nouveau nom de la playlist
+                  </label>
+
+                  <input
+                    [id]="'edit-playlist-' + playlist.id"
+                    type="text"
+                    name="editingPlaylistName"
+                    [(ngModel)]="editingPlaylistName"
+                    maxlength="50"
+                    required
+                    autocomplete="off"
+                    placeholder="Nouveau nom..."
+                  >
+
+                  <div class="modal-actions">
+
+                    <button
+                      type="button"
+                      class="cancel-button"
+                      (click)="cancelEdit()"
+                      [disabled]="isUpdating"
+                    >
+                      Annuler
+                    </button>
+
+                    <button
+                      type="submit"
+                      class="gold-button"
+                      [disabled]="isUpdating || !editingPlaylistName.trim()"
+                    >
+                      @if (isUpdating) {
+                        Enregistrement...
+                      } @else {
+                        <ion-icon name="checkmark-outline"></ion-icon>
+                        Enregistrer
+                      }
+                    </button>
+
+                  </div>
+                </form>
+              }
+
+            </article>
           }
 
         </section>
@@ -263,4 +341,5 @@
 
   </div>
 </ion-content>
+
 
