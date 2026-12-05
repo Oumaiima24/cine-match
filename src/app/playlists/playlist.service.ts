@@ -62,6 +62,7 @@ export const PLAYLIST_FIREBASE =
   providedIn: 'root',
 })
 export class PlaylistService {
+
   constructor(
     @Inject(PLAYLIST_FIREBASE)
     private firebase: PlaylistDependencies
@@ -76,6 +77,13 @@ export class PlaylistService {
     }
 
     return user.uid;
+  }
+
+  // Valider un identifiant
+  private validatePlaylistId(playlistId: string): void {
+    if (!playlistId || !playlistId.trim()) {
+      throw new Error('INVALID_PLAYLIST_ID');
+    }
   }
 
   // Récupérer les playlists de l'utilisateur connecté
@@ -101,11 +109,31 @@ export class PlaylistService {
         id: playlistDoc.id,
         userId: data['userId'] as string,
         name: data['name'] as string,
-        movieIds: (data['movieIds'] ?? []) as string[],
+        movieIds: Array.isArray(data['movieIds'])
+          ? data['movieIds'] as string[]
+          : [],
         createdAt: data['createdAt'],
         updatedAt: data['updatedAt'],
       };
     });
+  }
+
+  // Récupérer une playlist par son identifiant
+  // Seules les playlists de l'utilisateur connecté sont accessibles
+  async getPlaylistById(playlistId: string): Promise<Playlist> {
+    this.validatePlaylistId(playlistId);
+
+    const playlists = await this.getPlaylists();
+
+    const playlist = playlists.find(
+      (item) => item.id === playlistId
+    );
+
+    if (!playlist) {
+      throw new Error('PLAYLIST_NOT_FOUND');
+    }
+
+    return playlist;
   }
 
   // Créer une nouvelle playlist
@@ -115,6 +143,10 @@ export class PlaylistService {
 
     if (!trimmedName) {
       throw new Error('INVALID_PLAYLIST_NAME');
+    }
+
+    if (trimmedName.length > 50) {
+      throw new Error('PLAYLIST_NAME_TOO_LONG');
     }
 
     const playlistsRef = this.firebase.collection(
@@ -138,11 +170,17 @@ export class PlaylistService {
     playlistId: string,
     newName: string
   ): Promise<void> {
+    this.validatePlaylistId(playlistId);
+
     const userId = this.getCurrentUserId();
     const trimmedName = newName.trim();
 
     if (!trimmedName) {
       throw new Error('INVALID_PLAYLIST_NAME');
+    }
+
+    if (trimmedName.length > 50) {
+      throw new Error('PLAYLIST_NAME_TOO_LONG');
     }
 
     const playlistRef = this.firebase.doc(
@@ -176,6 +214,8 @@ export class PlaylistService {
 
   // Supprimer une playlist
   async deletePlaylist(playlistId: string): Promise<void> {
+    this.validatePlaylistId(playlistId);
+
     const userId = this.getCurrentUserId();
 
     const playlistRef = this.firebase.doc(
@@ -209,9 +249,11 @@ export class PlaylistService {
     playlistId: string,
     movieId: string
   ): Promise<void> {
+    this.validatePlaylistId(playlistId);
+
     const userId = this.getCurrentUserId();
 
-    if (!movieId.trim()) {
+    if (!movieId || !movieId.trim()) {
       throw new Error('INVALID_MOVIE_ID');
     }
 
@@ -236,7 +278,9 @@ export class PlaylistService {
           throw new Error('UNAUTHORIZED_PLAYLIST');
         }
 
-        const currentIds = (data['movieIds'] ?? []) as string[];
+        const currentIds: string[] = Array.isArray(data['movieIds'])
+          ? data['movieIds'] as string[]
+          : [];
 
         // Éviter les doublons
         if (currentIds.includes(movieId)) {
@@ -256,7 +300,13 @@ export class PlaylistService {
     playlistId: string,
     movieId: string
   ): Promise<void> {
+    this.validatePlaylistId(playlistId);
+
     const userId = this.getCurrentUserId();
+
+    if (!movieId || !movieId.trim()) {
+      throw new Error('INVALID_MOVIE_ID');
+    }
 
     const playlistRef = this.firebase.doc(
       this.firebase.db,
@@ -279,7 +329,9 @@ export class PlaylistService {
           throw new Error('UNAUTHORIZED_PLAYLIST');
         }
 
-        const currentIds = (data['movieIds'] ?? []) as string[];
+        const currentIds: string[] = Array.isArray(data['movieIds'])
+          ? data['movieIds'] as string[]
+          : [];
 
         transaction.update(playlistRef, {
           movieIds: currentIds.filter((id) => id !== movieId),
@@ -289,4 +341,6 @@ export class PlaylistService {
     );
   }
 }
+
+
 

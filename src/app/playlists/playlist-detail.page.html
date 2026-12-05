@@ -1,0 +1,281 @@
+<ion-content class="detail-screen">
+  <div class="shell">
+
+    <!-- Fond cinématographique dynamique -->
+    <div class="stage" aria-hidden="true">
+      <div class="stage-inner">
+        @for (movie of backdropMovies; track movie.id) {
+          <div
+            class="stage-img"
+            [class.on]="movie.id === activeMovie?.id"
+            [style.backgroundImage]="'url(' + movie.poster + ')'"
+          ></div>
+        }
+        <div class="stage-shade"></div>
+        <div class="stage-grain"></div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <header class="top">
+      <a class="brand" routerLink="/films">
+        <ion-icon name="film-outline"></ion-icon>
+        Ciné<span>Match</span>
+      </a>
+
+      <a class="back" routerLink="/playlists">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        <span class="back-label">Mes playlists</span>
+      </a>
+    </header>
+
+    @if (isLoading) {
+      <div class="state">
+        <span class="state-logo">CM<b>.</b></span>
+        <p>Préparation de ta collection...</p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="state">
+        <h2>Une erreur est survenue.</h2>
+        <p>{{ errorMessage }}</p>
+        <a class="btn btn-gold" routerLink="/playlists">
+          Retour aux playlists
+        </a>
+      </div>
+    } @else if (playlist) {
+      <main class="page">
+
+        <!-- HERO : univers + constellation + éventail -->
+        <section class="hero">
+
+          <div class="universe-lines" aria-hidden="true">
+            <span class="star star-1"></span>
+            <span class="star star-2"></span>
+            <span class="star star-3"></span>
+            <span class="star star-4"></span>
+            <span class="star star-5"></span>
+            <span class="orbit orbit-1"></span>
+            <span class="orbit orbit-2"></span>
+          </div>
+
+          <div class="hero-left">
+            <p class="kicker">
+              <i class="dot"></i>
+              Projection privée · Ta collection
+            </p>
+
+            <h1 class="title">
+              <span>{{ playlist.name }}</span>
+            </h1>
+
+            <p class="lede">
+              Les films que tu aimes.<br />
+              Les histoires que tu n'oublies pas.
+            </p>
+
+            <div class="stats">
+              <div class="stat">
+                <strong>{{ playlistMovies.length }}</strong>
+                <span>
+                  {{ playlistMovies.length > 1 ? 'films' : 'film' }}
+                </span>
+              </div>
+
+              @if (playlistMovies.length > 0) {
+                <div class="stat">
+                  <strong>{{ genresCount }}</strong>
+                  <span>
+                    {{ genresCount > 1 ? 'genres' : 'genre' }}
+                  </span>
+                </div>
+
+                <div class="stat">
+                  <strong class="stat-years">{{ yearRange }}</strong>
+                  <span>années</span>
+                </div>
+              }
+            </div>
+
+            <div class="cta">
+              <a class="btn btn-gold" routerLink="/films">
+                Ajouter des films <b>↗</b>
+              </a>
+
+              @if (playlistMovies.length > 0) {
+                <a
+                  class="btn btn-ghost"
+                  [routerLink]="['/films', playlistMovies[0].id]"
+                >
+                  ▶ Lancer le premier film
+                </a>
+              }
+            </div>
+          </div>
+
+          <!-- Éventail d'affiches -->
+          <div class="hero-right">
+            <div class="fan" [style.--c]="fanCenter">
+
+              @if (fanMovies.length > 0) {
+                @for (movie of fanMovies; track movie.id; let i = $index) {
+                  <a
+                    class="fan-card"
+                    [style.--i]="i"
+                    [routerLink]="['/films', movie.id]"
+                    (mouseenter)="setActive(movie)"
+                    (focus)="setActive(movie)"
+                  >
+                    <img
+                      [src]="movie.poster"
+                      [alt]="'Affiche de ' + movie.title"
+                    />
+                    <span class="fan-shine"></span>
+                  </a>
+                }
+              } @else {
+                @for (n of [0, 1, 2]; track n) {
+                  <div class="fan-card fan-ghost" [style.--i]="n">
+                    <span>?</span>
+                  </div>
+                }
+              }
+
+            </div>
+          </div>
+
+          <div class="scroll-hint" aria-hidden="true">
+            <span>Scroll</span>
+            <i></i>
+          </div>
+        </section>
+
+        <!-- Générique défilant -->
+        @if (playlistMovies.length > 0) {
+          <div class="marquee" aria-hidden="true">
+            <div class="marquee-track">
+              @for (n of [0, 1, 2, 3]; track n) {
+                @for (movie of playlistMovies; track movie.id) {
+                  <span class="marquee-item">{{ movie.title }}</span>
+                  <i class="marquee-star">✦</i>
+                }
+              }
+            </div>
+          </div>
+        }
+
+        <!-- Programme : liste interactive + affiche spotlight -->
+        <section class="program">
+
+          <div class="program-head">
+            <p class="kicker">
+              <i class="dot"></i>
+              Le programme
+            </p>
+            <h2>À l'affiche <em>ce soir.</em></h2>
+          </div>
+
+          @if (playlistMovies.length === 0) {
+            <div class="empty">
+              <span class="empty-num">00</span>
+
+              <h3>
+                Chaque grande histoire<br />
+                commence par <em>un film.</em>
+              </h3>
+
+              <p>
+                Ta collection est encore vide. Choisis le premier film
+                qui donnera son identité à ta playlist.
+              </p>
+
+              <a class="btn btn-gold" routerLink="/films">
+                Explorer le catalogue <b>→</b>
+              </a>
+            </div>
+          } @else {
+            <div class="program-grid">
+
+              <!-- Liste typographique -->
+              <nav class="reel" aria-label="Films de la playlist">
+                @for (movie of playlistMovies; track movie.id; let i = $index) {
+                  <a
+                    class="row"
+                    [class.is-active]="movie.id === activeMovie?.id"
+                    [routerLink]="['/films', movie.id]"
+                    (mouseenter)="setActive(movie)"
+                    (focus)="setActive(movie)"
+                    (touchstart)="setActive(movie)"
+                  >
+                    <span class="row-no">
+                      {{ (i + 1).toString().padStart(2, '0') }}
+                    </span>
+
+                    <img
+                      class="row-thumb"
+                      [src]="movie.poster"
+                      [alt]="'Affiche de ' + movie.title"
+                      loading="lazy"
+                    />
+
+                    <span class="row-body">
+                      <span class="row-title">{{ movie.title }}</span>
+                      <span class="row-meta">
+                        {{ movie.year }} · {{ movie.genres.join(' / ') }}
+                      </span>
+                    </span>
+
+                    <span class="row-go">↗</span>
+                  </a>
+                }
+              </nav>
+
+              <!-- Affiche spotlight -->
+              <aside class="spotlight">
+
+                <div class="poster-stack">
+                  @for (movie of playlistMovies; track movie.id) {
+                    <img
+                      class="sp-img"
+                      [class.on]="movie.id === activeMovie?.id"
+                      [src]="movie.poster"
+                      [alt]="'Affiche de ' + movie.title"
+                    />
+                  }
+                  <span class="poster-glare"></span>
+                </div>
+
+                @if (activeMovie) {
+                  <div class="sp-info">
+                    <p class="sp-year">{{ activeMovie.year }}</p>
+                    <h3>{{ activeMovie.title }}</h3>
+
+                    <div class="chips">
+                      @for (genre of activeMovie.genres; track genre) {
+                        <span>{{ genre }}</span>
+                      }
+                    </div>
+
+                    <a
+                      class="btn btn-gold"
+                      [routerLink]="['/films', activeMovie.id]"
+                    >
+                      Voir le film <b>↗</b>
+                    </a>
+                  </div>
+                }
+
+              </aside>
+            </div>
+          }
+        </section>
+
+        <!-- Footer -->
+        <footer class="foot">
+          <span class="foot-brand">CINÉMATCH<b>.</b></span>
+          <span>YOUR CINEMA. YOUR STORIES.</span>
+        </footer>
+
+      </main>
+    }
+  </div>
+</ion-content>

@@ -13,7 +13,13 @@ import { PlaylistService, Playlist } from './playlist.service';
 
 @Component({
   selector: 'app-playlists-page',
-  imports: [IonContent, IonIcon, RouterLink, FormsModule],
+  standalone: true,
+  imports: [
+    IonContent,
+    IonIcon,
+    RouterLink,
+    FormsModule,
+  ],
   templateUrl: './playlists.page.html',
   styleUrl: './playlists.page.scss',
 })
@@ -65,6 +71,7 @@ export class PlaylistsPage implements OnInit {
         error
       );
 
+      this.playlists = [];
       this.errorMessage =
         'Impossible de charger tes playlists. Réessaie.';
 
@@ -76,6 +83,8 @@ export class PlaylistsPage implements OnInit {
 
   // Afficher le formulaire de création
   openCreateForm(): void {
+    if (this.isCreating) return;
+
     this.playlistName = '';
     this.errorMessage = '';
     this.successMessage = '';
@@ -93,6 +102,8 @@ export class PlaylistsPage implements OnInit {
 
   // Créer une playlist dans Firestore
   async createPlaylist(): Promise<void> {
+    if (this.isCreating) return;
+
     const name = this.playlistName.trim();
 
     if (!name) {
@@ -138,3 +149,4 @@ export class PlaylistsPage implements OnInit {
     }
   }
 }
+

@@ -230,18 +230,31 @@
   }
 
   .playlist-card {
+    display: block;
     min-width: 0;
     overflow: hidden;
     border: 1px solid #ffffff20;
     border-radius: 14px;
     background: #171c24ef;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
     box-shadow: 0 16px 38px #0005;
-    transition: transform .25s ease, border-color .25s ease;
+    transition:
+      transform .25s ease,
+      border-color .25s ease,
+      box-shadow .25s ease;
   }
 
   .playlist-card:hover {
     transform: translateY(-5px);
     border-color: #f5cb5970;
+    box-shadow: 0 20px 42px #0007;
+  }
+
+  .playlist-card:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 4px;
   }
 
   .playlist-artwork {
@@ -379,6 +392,11 @@
     border-radius: 50%;
     color: var(--gold);
     font-size: 18px;
+    transition: transform .2s ease;
+  }
+
+  .playlist-card:hover .playlist-icon {
+    transform: translateX(4px);
   }
 
   /* EMPTY AND LOADING STATES */
