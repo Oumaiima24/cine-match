@@ -24,11 +24,14 @@
         <span>Ciné<span class="brand-accent">Match</span></span>
       </a>
 
-      <nav class="home-navigation">
+      <nav class="home-navigation" aria-label="Navigation principale">
+
+        <!-- Catalogue -->
         <a routerLink="/films" (click)="blurLink($event)">
           Catalogue
         </a>
 
+        <!-- Favoris -->
         <a
           routerLink="/favorites"
           class="favorites-nav"
@@ -38,10 +41,22 @@
           Mes favoris
         </a>
 
+        <!-- Playlists -->
+        <a
+          routerLink="/playlists"
+          class="playlists-nav"
+          (click)="blurLink($event)"
+        >
+          <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+          Mes playlists
+        </a>
+
+        <!-- Profil -->
         <button type="button" (click)="goToProfile($event)">
           Profil
         </button>
 
+        <!-- Déconnexion -->
         <button
           type="button"
           class="logout-button"
@@ -75,6 +90,8 @@
           </p>
 
           <div class="hero-actions">
+
+            <!-- Explorer les films -->
             <a
               class="primary-action"
               routerLink="/films"
@@ -84,6 +101,7 @@
               <ion-icon name="arrow-forward-outline"></ion-icon>
             </a>
 
+            <!-- Mes favoris -->
             <a
               class="secondary-action"
               routerLink="/favorites"
@@ -92,6 +110,17 @@
               <ion-icon name="heart-outline"></ion-icon>
               Mes favoris
             </a>
+
+            <!-- Mes playlists -->
+            <a
+              class="secondary-action playlist-action"
+              routerLink="/playlists"
+              (click)="blurLink($event)"
+            >
+              <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+              Mes playlists
+            </a>
+
           </div>
 
           <div class="hero-note">
@@ -137,6 +166,7 @@
 
         <div class="discover-grid">
 
+          <!-- Catalogue -->
           <a
             class="discover-card"
             routerLink="/films"
@@ -147,6 +177,7 @@
             </span>
 
             <h3>Explore les films</h3>
+
             <p>
               Parcours notre catalogue et découvre de nouvelles histoires.
             </p>
@@ -157,6 +188,7 @@
             </span>
           </a>
 
+          <!-- Favoris -->
           <a
             class="discover-card"
             routerLink="/favorites"
@@ -167,6 +199,7 @@
             </span>
 
             <h3>Garde tes favoris</h3>
+
             <p>
               Retrouve facilement les films que tu souhaites revoir.
             </p>
@@ -177,12 +210,36 @@
             </span>
           </a>
 
+          <!-- Playlists -->
+          <a
+            class="discover-card"
+            routerLink="/playlists"
+            (click)="blurLink($event)"
+          >
+            <span class="discover-icon">
+              <ion-icon name="albums-outline" aria-hidden="true"></ion-icon>
+            </span>
+
+            <h3>Crée tes playlists</h3>
+
+            <p>
+              Organise tes films préférés dans des collections personnalisées.
+            </p>
+
+            <span class="card-link">
+              Mes playlists
+              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+            </span>
+          </a>
+
+          <!-- Matching -->
           <div class="discover-card coming-soon">
             <span class="discover-icon">
               <ion-icon name="sparkles-outline"></ion-icon>
             </span>
 
             <h3>Découvre ton match</h3>
+
             <p>
               Des recommandations personnalisées pour tes prochaines soirées.
             </p>
@@ -202,4 +259,3 @@
 
   </div>
 </ion-content>
-

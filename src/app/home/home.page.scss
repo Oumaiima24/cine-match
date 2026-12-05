@@ -53,7 +53,7 @@
     linear-gradient(180deg, #101419a8 0%, transparent 35%);
 }
 
-/* Navigation */
+/* NAVIGATION */
 
 .home-header {
   min-height: 76px;
@@ -130,6 +130,18 @@
   font-size: 17px;
 }
 
+/* Playlists navigation */
+.home-navigation .playlists-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.playlists-nav ion-icon {
+  color: var(--accent);
+  font-size: 17px;
+}
+
 .home-navigation .logout-button {
   border: 1px solid #ffffff45;
   border-radius: 8px;
@@ -139,7 +151,7 @@
   border-color: var(--accent);
 }
 
-/* Hero */
+/* HERO */
 
 .home-hero {
   display: grid;
@@ -236,6 +248,17 @@
   color: var(--accent);
 }
 
+/* Bouton playlists */
+.playlist-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playlist-action ion-icon {
+  color: var(--accent);
+}
+
 .primary-action ion-icon,
 .secondary-action ion-icon {
   font-size: 18px;
@@ -258,7 +281,7 @@
   background: var(--accent);
 }
 
-/* Featured movie */
+/* FEATURED MOVIE */
 
 .hero-featured {
   display: flex;
@@ -321,7 +344,7 @@
   font-size: .8rem;
 }
 
-/* Discover section */
+/* DISCOVER SECTION */
 
 .home-discover {
   padding: 48px clamp(25px, 9vw, 145px) 75px;
@@ -355,15 +378,17 @@
   line-height: 1.6;
 }
 
+/* 4 fonctionnalités */
 .discover-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 17px;
 }
 
 .discover-card {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 220px;
   padding: 24px;
   border: 1px solid #353d46;
@@ -377,6 +402,13 @@
 a.discover-card:hover {
   transform: translateY(-4px);
   border-color: #f5cb5990;
+}
+
+.discover-card:focus-visible,
+.home-navigation a:focus-visible,
+.home-navigation button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .discover-icon {
@@ -420,7 +452,7 @@ a.discover-card:hover {
   letter-spacing: .1em;
 }
 
-/* Footer */
+/* FOOTER */
 
 .home-footer {
   display: flex;
@@ -446,7 +478,13 @@ a.discover-card:hover {
   letter-spacing: .1em;
 }
 
-/* Responsive */
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .discover-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 @media (max-width: 850px) {
   .home-header {
@@ -455,6 +493,7 @@ a.discover-card:hover {
 
   .home-navigation {
     gap: 4px;
+    flex-wrap: wrap;
   }
 
   .home-navigation a,
@@ -542,7 +581,9 @@ a.discover-card:hover {
 @media (prefers-reduced-motion: reduce) {
   .featured-poster,
   .primary-action,
-  .discover-card {
+  .discover-card,
+  .secondary-action {
     transition: none;
   }
 }
+
