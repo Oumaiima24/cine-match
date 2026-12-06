@@ -2,17 +2,19 @@
 <ion-content>
   <main class="catalog">
 
-    <section #showcase class="feature" aria-labelledby="feature-title">
+    <section #showcase class="feature" aria-label="À l’affiche" [class.feature-reverse]="featureDirection < 0">
 
-      <img
-        #banner
-        class="feature-image"
-        [src]="featured?.backdrop ?? featured?.poster"
-        alt=""
-        fetchpriority="high"
-        (load)="banner.hidden = false"
-        (error)="banner.hidden = true"
-      >
+      @for (film of featuredMovies; track film.id) {
+        <img
+          #banner
+          class="feature-image"
+          [class.is-active]="film.id === featured?.id"
+          [src]="film.backdrop || film.poster"
+          alt=""
+          [attr.fetchpriority]="$first ? 'high' : 'low'"
+          (error)="banner.hidden = true"
+        >
+      }
 
       <header class="site-header">
         <div class="shell header-inner">
@@ -60,80 +62,58 @@
       <div class="shell feature-inner">
 
         <div class="feature-copy" aria-live="polite">
-          <p class="feature-label">À L’AFFICHE</p>
-
-          <h1 id="feature-title">{{ featured?.title }}</h1>
-
-          <p class="feature-meta">
-            <span>{{ featured?.year }}</span>
-            <span>{{ featured?.minutes }} min</span>
-            <span>{{ featured?.genres?.[0] }}</span>
-          </p>
-
-          <p class="feature-summary">{{ featured?.synopsis }}</p>
-
-          <a
-            class="primary-action"
-            [routerLink]="['/films', featured?.id]"
-            (click)="blurLink($event)"
-          >
-            Voir la fiche
-            <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-          </a>
+          @for (film of featuredMovies; track film.id) {
+            @if (film.id === featured?.id) {
+              <div class="feature-description">
+                <p class="feature-label">À L’AFFICHE</p>
+                <h1 id="feature-title">{{ film.title }}</h1>
+                <p class="feature-meta">
+                  <span>{{ film.year }}</span>
+                  <span>{{ film.minutes }} min</span>
+                  <span>{{ film.genres[0] }}</span>
+                </p>
+                <p class="feature-summary">{{ film.synopsis }}</p>
+                <a class="primary-action" [routerLink]="['/films', film.id]" (click)="blurLink($event)">
+                  Voir la fiche
+                  <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+                </a>
+              </div>
+            }
+          }
         </div>
 
         <div class="carousel" role="group" aria-label="Sélection de films à l’affiche">
-
-          <div class="carousel-stack">
-
-            @for (offset of cardOffsets; track offset) {
-              @let index = getFeaturedIndex(offset);
-              @let film = featuredMovies[index];
-
-              @if (offset === 0) {
-                <a
-                  class="slide slide-center"
-                  [routerLink]="['/films', film.id]"
-                  [attr.aria-label]="'Ouvrir la fiche de ' + film.title"
-                  (click)="blurLink($event)"
-                >
-                  <img
-                    #art
-                    [src]="film.backdrop ?? film.poster"
-                    alt=""
-                    (load)="art.hidden = false"
-                    (error)="art.hidden = true"
-                  >
-
-                  <span class="slide-caption">
-                    <small>{{ film.genres?.[0] }}</small>
-                    <strong>{{ film.title }}</strong>
-                  </span>
-
-                  <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-                </a>
-              } @else {
-                <button
-                  type="button"
-                  class="slide slide-side"
-                  [attr.data-offset]="offset"
-                  [attr.aria-label]="'Mettre ' + film.title + ' à l’affiche'"
-                  (click)="selectFeatured(index)"
-                >
-                  <img
-                    #poster
-                    [src]="film.poster"
-                    alt=""
-                    (load)="poster.hidden = false"
-                    (error)="poster.hidden = true"
-                  >
-                </button>
-              }
+          <div class="carousel-stack" (touchstart)="startSwipe($event)" (touchend)="endSwipe($event)">
+            @for (film of featuredMovies; track film.id; let index = $index) {
+              @let offset = getCardOffset(index);
+              <a
+                class="slide"
+                [class.slide-center]="offset === 0"
+                [class.slide-side]="offset !== 0"
+                [class.slide-wrap]="wrapsAround(index)"
+                [attr.data-offset]="offset"
+                [routerLink]="offset === 0 ? ['/films', film.id] : null"
+                [attr.role]="offset === 0 ? null : 'button'"
+                [attr.tabindex]="offset === 0 ? null : 0"
+                [attr.aria-label]="offset === 0 ? 'Ouvrir la fiche de ' + film.title : 'Mettre ' + film.title + ' à l’affiche'"
+                (click)="offset === 0 ? blurLink($event) : activateSideCard($event, index)"
+                (keydown.enter)="activateSideCard($event, index)"
+                (keydown.space)="activateSideCard($event, index)"
+              >
+                <img #poster [src]="film.poster || film.backdrop" alt="" (error)="poster.hidden = true">
+                @if (film.backdrop && film.backdrop !== film.poster) {
+                  <img #art class="slide-art" [src]="film.backdrop" alt="" (error)="art.hidden = true">
+                }
+                <span class="slide-caption" aria-hidden="true">
+                  <small>{{ film.genres[0] }}</small>
+                  <strong>{{ film.title }}</strong>
+                </span>
+                <ion-icon class="slide-open" name="arrow-forward-outline" aria-hidden="true"></ion-icon>
+              </a>
             }
-
           </div>
 
-          <div class="carousel-controls">
+          <div class="carousel-controls" [hidden]="featuredMovies.length < 2">
 
             <button
               type="button"

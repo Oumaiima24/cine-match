@@ -45,7 +45,9 @@ export class CatalogPage {
 
   // Films mis en avant dans le carrousel
   featuredMovies: Movie[] = [];
-  cardOffsets: number[] = [];
+  private previousFeatureIndex = 0;
+  private touchStart: Touch | undefined;
+  featureDirection = 1;
 
   // Genres disponibles
   genres: string[] = [];
@@ -118,9 +120,47 @@ export class CatalogPage {
     ) % count;
   }
 
-  // Sélectionner un film à mettre en avant
+  getCardOffset(index: number, selected = this.selectedFeatureIndex): number {
+    const count = this.featuredMovies.length;
+    const leftSlots = Math.floor((count - 1) / 2);
+    return (index - selected + leftSlots + count) % count - leftSlots;
+  }
+
+  wrapsAround(index: number): boolean {
+    return Math.abs(this.getCardOffset(index) - this.getCardOffset(index, this.previousFeatureIndex))
+      > Math.floor(this.featuredMovies.length / 2);
+  }
+
   selectFeatured(index: number): void {
+    if (index === this.selectedFeatureIndex || !this.featuredMovies[index]) return;
+    this.featureDirection = Math.sign(this.getCardOffset(index));
+    this.previousFeatureIndex = this.selectedFeatureIndex;
     this.selectedFeatureIndex = index;
+  }
+
+  activateSideCard(event: Event, index: number): void {
+    if (index === this.selectedFeatureIndex) return;
+    event.preventDefault();
+    this.selectFeatured(index);
+  }
+
+  startSwipe(event: TouchEvent): void {
+    this.touchStart = event.touches.length === 1 ? event.touches[0] : undefined;
+  }
+
+  endSwipe(event: TouchEvent): void {
+    const start = this.touchStart;
+    this.touchStart = undefined;
+    if (!start || this.featuredMovies.length < 2) return;
+
+    const end = Array.from(event.changedTouches).find(touch => touch.identifier === start.identifier);
+    if (!end) return;
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+
+    if (event.cancelable) event.preventDefault();
+    this.selectFeatured(this.getFeaturedIndex(dx < 0 ? 1 : -1));
   }
 
   // =====================================
@@ -151,19 +191,12 @@ export class CatalogPage {
       // Préparer le carrousel
       this.featuredMovies = this.movies.slice(0, 5);
 
-      const firstOffset = -Math.floor(
-        (this.featuredMovies.length - 1) / 2
-      );
-
-      this.cardOffsets = this.featuredMovies.map(
-        (_, index) => firstOffset + index
-      );
-
       const previousIndex = this.featuredMovies.findIndex(
         movie => movie.id === previousFeatureId
       );
 
       this.selectedFeatureIndex = Math.max(0, previousIndex);
+      this.previousFeatureIndex = this.selectedFeatureIndex;
 
       // Générer les genres
       this.genres = [
