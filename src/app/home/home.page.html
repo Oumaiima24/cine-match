@@ -154,6 +154,15 @@
 
               <a
                 class="secondary-action"
+                routerLink="/films"
+                (click)="blurLink($event)"
+              >
+                <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+                Explorer les films
+              </a>
+
+              <a
+                class="secondary-action"
                 routerLink="/admin/utilisateurs"
                 (click)="blurLink($event)"
               >
