@@ -581,6 +581,33 @@
     height: 100%;
   }
 
+  /* Cœur des favoris : en haut à gauche de l'affiche */
+  .favorite-icon-button {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .3);
+    border-radius: 50%;
+    background: rgba(15, 15, 18, .85);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform .2s ease, background .2s ease, color .2s ease;
+
+    ion-icon { font-size: 21px; }
+    &:hover { transform: scale(1.1); }
+    &.is-favorite { color: #e8bd58; border-color: #e8bd58; }
+    &:disabled { opacity: .6; cursor: wait; }
+    &:focus-visible { outline: 2px solid #e8bd58; outline-offset: 3px; }
+  }
+
   .movie-card-wrapper .movie-card {
     position: relative;
     z-index: 1;
@@ -589,9 +616,9 @@
   // Bouton discret pour ajouter un film à une playlist
   .playlist-icon-button {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 10;
+    top: 12px;
+    right: 12px;
+    z-index: 20;
 
     display: flex;
     align-items: center;

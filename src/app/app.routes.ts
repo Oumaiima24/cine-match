@@ -3,6 +3,7 @@ import type { Routes } from '@angular/router';
 
 import { authGuard } from './auth/auth.guard';
 import { adminGuard } from './auth/admin.guard';
+import { userGuard } from './auth/user.guard';
 
 export const routes: Routes = [
   // Accueil
@@ -65,18 +66,18 @@ export const routes: Routes = [
       import('./films/movie.page').then((m) => m.MoviePage),
   },
 
-  // Favoris de l'utilisateur
+  // Favoris : utilisateurs uniquement
   {
     path: 'favorites',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./favorites/favorites.page').then((m) => m.FavoritesPage),
   },
 
-  // Smart Matching
+  // Smart Matching : utilisateurs uniquement
   {
     path: 'matching',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./matching/matching.page').then((m) => m.MatchingPage),
   },

@@ -3,12 +3,26 @@ import { ChangeDetectorRef, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
 
+import { addIcons } from 'ionicons';
+import {
+  filmOutline,
+  heart,
+  heartOutline,
+  arrowForwardOutline,
+  arrowBackOutline,
+  searchOutline,
+  listOutline,
+} from 'ionicons/icons';
+
 import type { Movie } from './movie-catalog';
 import { MovieService } from './movie.service';
+
 import {
   PlaylistService,
-  type Playlist
+  type Playlist,
 } from '../playlists/playlist.service';
+
+import { FavoritesService } from '../favorites/favorites.service';
 
 function normalizeText(text: string): string {
   return text
@@ -24,6 +38,7 @@ function normalizeText(text: string): string {
   styleUrl: './films.scss',
 })
 export class CatalogPage {
+
   // Films chargés depuis Firestore
   private movies: Movie[] = [];
   private loadingInProgress = false;
@@ -43,6 +58,10 @@ export class CatalogPage {
   loading = true;
   loadError = false;
 
+  // Gestion des favoris
+  favoriteIds = new Set<string>();
+  favoriteLoading = new Set<string>();
+
   // États de la fenêtre des playlists
   playlistModalOpen = false;
   selectedMovieForPlaylist: Movie | null = null;
@@ -58,8 +77,19 @@ export class CatalogPage {
   constructor(
     private movieService: MovieService,
     private playlistService: PlaylistService,
+    private favoritesService: FavoritesService,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+    addIcons({
+      filmOutline,
+      heart,
+      heartOutline,
+      arrowForwardOutline,
+      arrowBackOutline,
+      searchOutline,
+      listOutline,
+    });
+  }
 
   // Film actuellement mis en avant
   get featured(): Movie | undefined {
@@ -93,9 +123,17 @@ export class CatalogPage {
     this.selectedFeatureIndex = index;
   }
 
-  // Charger les films à chaque entrée dans la page
-  ionViewWillEnter(): void {
-    void this.loadMovies();
+  // =====================================
+  // CHARGEMENT DU CATALOGUE
+  // =====================================
+
+  async ionViewWillEnter(): Promise<void> {
+    await Promise.all([
+      this.loadMovies(),
+      this.loadFavorites(),
+    ]);
+
+    this.changeDetector.markForCheck();
   }
 
   async loadMovies(): Promise<void> {
@@ -131,7 +169,7 @@ export class CatalogPage {
       this.genres = [
         ...new Set(
           this.movies.flatMap(movie => movie.genres)
-        )
+        ),
       ].sort((a, b) => a.localeCompare(b, 'fr'));
 
       if (
@@ -158,26 +196,94 @@ export class CatalogPage {
     }
   }
 
-  // Rechercher un film
+  // =====================================
+  // GESTION DES FAVORIS
+  // =====================================
+
+  async loadFavorites(): Promise<void> {
+    try {
+      const ids = await this.favoritesService.getFavoriteIds();
+
+      this.favoriteIds = new Set(ids);
+
+    } catch (error) {
+      console.error(
+        '[Catalog] Erreur lors du chargement des favoris :',
+        error
+      );
+
+      this.favoriteIds = new Set<string>();
+
+    } finally {
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  // Vérifier si un film est favori
+  isFavorite(movieId: string): boolean {
+    return this.favoriteIds.has(movieId);
+  }
+
+  // Ajouter ou retirer un favori
+  async toggleFavorite(
+    movie: Movie,
+    event: MouseEvent
+  ): Promise<void> {
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.favoriteLoading.has(movie.id)) {
+      return;
+    }
+
+    const wasFavorite = this.favoriteIds.has(movie.id);
+
+    this.favoriteLoading.add(movie.id);
+    this.changeDetector.markForCheck();
+
+    try {
+      if (wasFavorite) {
+        await this.favoritesService.removeFavorite(movie.id);
+        this.favoriteIds.delete(movie.id);
+
+      } else {
+        await this.favoritesService.addFavorite(movie.id);
+        this.favoriteIds.add(movie.id);
+      }
+
+    } catch (error) {
+      console.error(
+        '[Catalog] Erreur lors de la modification des favoris :',
+        error
+      );
+
+    } finally {
+      this.favoriteLoading.delete(movie.id);
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  // =====================================
+  // RECHERCHE ET FILTRES
+  // =====================================
+
   search(text: string): void {
     this.searchText = text;
     this.filterMovies();
   }
 
-  // Filtrer par genre
   selectGenre(genre: string | null): void {
     this.selectedGenre = genre;
     this.filterMovies();
   }
 
-  // Réinitialiser les filtres
   resetFilters(): void {
     this.searchText = '';
     this.selectedGenre = null;
     this.visibleMovies = this.movies;
   }
 
-  // Appliquer les filtres
   private filterMovies(): void {
     const words = normalizeText(
       this.searchText.trim()
@@ -194,7 +300,7 @@ export class CatalogPage {
           movie.title,
           movie.year,
           ...movie.cast,
-          ...movie.genres
+          ...movie.genres,
         ].join(' ')
       );
 
@@ -210,7 +316,6 @@ export class CatalogPage {
   // GESTION DE LA FENÊTRE PLAYLIST
   // =====================================
 
-  // Ouvrir immédiatement la fenêtre
   async openPlaylistModal(movie: Movie): Promise<void> {
     if (this.playlistModalOpen) return;
 
@@ -224,7 +329,6 @@ export class CatalogPage {
     this.playlistError = false;
     this.loadingPlaylists = true;
 
-    // Afficher la fenêtre avant la requête Firestore
     this.changeDetector.detectChanges();
 
     try {
@@ -282,7 +386,6 @@ export class CatalogPage {
       return;
     }
 
-    // Vérifier si le film est déjà présent
     if (
       selectedPlaylist.movieIds.includes(
         this.selectedMovieForPlaylist.id
@@ -308,10 +411,9 @@ export class CatalogPage {
       this.playlistMessage =
         'Film ajouté à ta playlist avec succès !';
 
-      // Mettre à jour le nombre de films affiché
       selectedPlaylist.movieIds = [
         ...selectedPlaylist.movieIds,
-        this.selectedMovieForPlaylist.id
+        this.selectedMovieForPlaylist.id,
       ];
 
     } catch (error) {

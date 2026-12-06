@@ -13,9 +13,7 @@ import {
   filmOutline,
   heartOutline,
   arrowForwardOutline,
-  arrowBackOutline,
   peopleOutline,
-  sparklesOutline,
 } from 'ionicons/icons';
 
 import { AuthService } from '../auth/auth.service';
@@ -46,14 +44,13 @@ export class HomePage {
       filmOutline,
       heartOutline,
       arrowForwardOutline,
-      arrowBackOutline,
       peopleOutline,
-      sparklesOutline,
     });
   }
 
   // Vérifier le rôle de l'utilisateur à chaque entrée sur la page
   async ionViewWillEnter(): Promise<void> {
+
     this.isAdmin = false;
 
     try {
@@ -93,11 +90,13 @@ export class HomePage {
 
   // Déconnexion de l'utilisateur
   async onLogout(event: MouseEvent): Promise<void> {
+
     this.blurLink(event);
 
     try {
       await this.authService.logout();
       await this.router.navigate(['/login']);
+
     } catch (error) {
       console.error(
         '[Home Page] Erreur lors de la déconnexion :',
