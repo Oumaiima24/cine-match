@@ -1,25 +1,274 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
-    }
 
-    function isActiveAdmin() {
+    // ==========================================
+    // FONCTIONS DE SÉCURITÉ
+    // ==========================================
+
+    function isActiveUser() {
       return request.auth != null
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
     }
 
-    function validProfile(data) {
-      return data.nom is string && data.prenom is string
-        && data.age is number && data.photo is string;
+    function isActiveAdmin() {
+      return isActiveUser()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid;
+    }
+
+    function validProfile(data) {
+      return data.nom is string
+        && data.prenom is string
+        && data.age is number
+        && data.photo is string;
+    }
+
+
+    // ==========================================
+    // 1. PROFILS PRIVÉS
+    // ==========================================
+
+    match /users/{uid} {
+
+      allow get: if isOwner(uid) || isActiveAdmin();
+
+      allow list: if isActiveAdmin();
+
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'nom', 'prenom', 'age',
+          'email', 'photo', 'role', 'active'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.active == true
+        && request.resource.data.email is string
+        && validProfile(request.resource.data);
+
+      // Modification du profil par son propriétaire
+      allow update: if isOwner(uid)
+        && resource.data.active == true
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'nom', 'prenom', 'age', 'photo'
+          ])
+        && validProfile(request.resource.data);
+
+      // Désactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.role == 'user'
+        && resource.data.active == true
+        && request.resource.data.active == false
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['active']);
+
+      // Réactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.role == 'user'
+        && resource.data.active == false
+        && request.resource.data.active == true
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['active']);
+    }
+
+
+    // ==========================================
+    // 2. PROFILS MATCHING
+    // ==========================================
+
+    match /matchingProfiles/{uid} {
+
+      allow get: if isOwner(uid)
+        || (
+          isActiveUser()
+          && resource.data.active == true
+          && resource.data.role == 'user'
+        );
+
+      allow list: if isActiveUser()
+        && resource.data.active == true
+        && resource.data.role == 'user';
+
+      // Création pendant l'inscription ou migration
+      allow create: if isOwner(uid)
+        && getAfter(
+          /databases/$(database)/documents/users/$(uid)
+        ).data.active == true
+        && getAfter(
+          /databases/$(database)/documents/users/$(uid)
+        ).data.role == 'user'
+        && request.resource.data.uid == uid
+        && request.resource.data.active == true
+        && request.resource.data.role == 'user'
+        && request.resource.data.nom is string
+        && request.resource.data.prenom is string
+        && request.resource.data.photo is string;
+
+      // Modification du profil par son propriétaire
+      allow update: if isOwner(uid)
+        && resource.data.active == true
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'nom', 'prenom', 'photo'
+          ])
+        && request.resource.data.active == true
+        && request.resource.data.role == 'user';
+
+      // Désactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.role == 'user'
+        && resource.data.active == true
+        && request.resource.data.active == false
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['active']);
+
+      // Réactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.role == 'user'
+        && resource.data.active == false
+        && request.resource.data.active == true
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'uid', 'nom', 'prenom', 'photo', 'role', 'active'
+          ])
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'user'
+        && request.resource.data.nom is string
+        && request.resource.data.prenom is string
+        && request.resource.data.photo is string;
+
+      // Création d'un profil désactivé par un administrateur
+      allow create: if isActiveAdmin()
+        && !isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'active', 'role'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.active == false
+        && request.resource.data.role == 'user';
+    }
+
+
+    // ==========================================
+    // 3. FAVORIS PERSONNELS
+    // ==========================================
+
+    match /favorites/{uid} {
+
+      // Lecture par le propriétaire ou un administrateur
+      allow get: if (
+          isOwner(uid) && isActiveUser()
+        ) || isActiveAdmin();
+
+      allow list: if false;
+
+      allow create, update: if isOwner(uid)
+        && isActiveUser()
+        && request.resource.data.keys().hasOnly([
+          'userId', 'movieIds', 'updatedAt'
+        ])
+        && request.resource.data.userId == uid
+        && request.resource.data.movieIds is list;
+
+      allow delete: if isOwner(uid) && isActiveUser();
+    }
+
+
+    // ==========================================
+    // 4. FAVORIS MATCHING
+    // ==========================================
+
+    match /matchingFavorites/{uid} {
+
+      allow get: if isOwner(uid)
+        || (
+          isActiveUser()
+          && resource.data.active == true
+        );
+
+      allow list: if isActiveUser()
+        && resource.data.active == true;
+
+      // Création pendant l'inscription ou migration
+      allow create: if isOwner(uid)
+        && getAfter(
+          /databases/$(database)/documents/users/$(uid)
+        ).data.active == true
+        && request.resource.data.keys().hasOnly([
+          'uid', 'userId', 'movieIds', 'active', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.movieIds is list
+        && request.resource.data.active == true;
+
+      // Synchronisation des favoris par le propriétaire
+      allow update: if isOwner(uid)
+        && isActiveUser()
+        && resource.data.active == true
+        && request.resource.data.keys().hasOnly([
+          'uid', 'userId', 'movieIds', 'active', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.movieIds is list
+        && request.resource.data.active == true;
+
+      // Désactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.active == true
+        && request.resource.data.active == false
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['active']);
+
+      // Réactivation par un administrateur
+      allow update: if isActiveAdmin()
+        && !isOwner(uid)
+        && resource.data.active == false
+        && request.resource.data.active == true
+        && request.resource.data.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.movieIds is list
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'uid', 'userId', 'movieIds', 'active', 'updatedAt'
+          ]);
+
+      // Création d'un document désactivé pour un ancien compte
+      allow create: if isActiveAdmin()
+        && !isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'userId', 'movieIds', 'active'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.userId == uid
+        && request.resource.data.active == false
+        && (
+          !('movieIds' in request.resource.data)
+          || request.resource.data.movieIds is list
+        );
+    }
+
+
+    // ==========================================
+    // 5. FILMS
+    // ==========================================
+
     function validMovie(data) {
-      return data.keys().hasOnly(['title', 'year', 'minutes', 'director', 'genres', 'cast', 'synopsis', 'poster'])
-        && data.title is string && data.title.size() > 0 && data.title.size() <= 160
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 160
         && data.year is int && data.year >= 1888 && data.year <= 2100
         && data.minutes is int && data.minutes >= 1 && data.minutes <= 1440
         && data.director is string && data.director.size() > 0 && data.director.size() <= 160
@@ -30,28 +279,64 @@ service cloud.firestore {
         && (data.poster == '' || data.poster.matches('https://[^ /]+.*'));
     }
 
-    match /users/{uid} {
-      // Le profil reste lisible par son propriétaire pour contrôler son statut à la connexion.
-      allow get: if isOwner(uid) || isActiveAdmin();
-      allow list: if isActiveAdmin();
-      allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['uid', 'nom', 'prenom', 'age', 'email', 'photo', 'role', 'active'])
-        && request.resource.data.uid == uid
-        && request.resource.data.role == 'user'
-        && request.resource.data.active == true
-        && request.resource.data.email is string
-        && validProfile(request.resource.data);
-      allow update: if isOwner(uid) && resource.data.active == true
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nom', 'prenom', 'age', 'photo'])
-        && validProfile(request.resource.data);
-      allow update: if isActiveAdmin() && !isOwner(uid)
-        && request.resource.data.active == false
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']);
+    match /movies/{movieId} {
+
+      allow read: if true;
+
+      allow create: if isActiveAdmin();
+
+      allow update: if isActiveAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['title', 'year', 'minutes', 'director', 'genres', 'cast', 'synopsis', 'poster'])
+        && validMovie(request.resource.data);
+      allow delete: if isActiveAdmin();
     }
 
-    match /movies/{movieId} {
-      allow read: if true;
-      allow create: if isActiveAdmin() && validMovie(request.resource.data);
+
+    // ==========================================
+    // 6. PLAYLISTS
+    // ==========================================
+
+    match /playlists/{playlistId} {
+
+      // Lire uniquement ses propres playlists
+      allow get, list: if isActiveUser()
+        && resource.data.userId == request.auth.uid;
+
+      // Créer une playlist
+      allow create: if isActiveUser()
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'name',
+          'movieIds',
+          'createdAt',
+          'updatedAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.movieIds is list;
+
+      // Modifier le nom ou les films
+      allow update: if isActiveUser()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly([
+            'name',
+            'movieIds',
+            'updatedAt'
+          ])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 50
+        && request.resource.data.movieIds is list;
+
+      // Supprimer uniquement sa propre playlist
+      allow delete: if isActiveUser()
+        && resource.data.userId == request.auth.uid;
     }
+
   }
 }
