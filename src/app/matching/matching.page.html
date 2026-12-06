@@ -1,0 +1,214 @@
+
+<ion-header class="matching-header" [translucent]="false">
+  <ion-toolbar>
+    <div class="matching-navbar">
+
+      <!-- Logo -->
+      <a class="matching-brand" routerLink="/home">
+        <span class="brand-icon">
+          <ion-icon name="film-outline" aria-hidden="true"></ion-icon>
+        </span>
+        <span>Ciné<span class="brand-accent">Match</span></span>
+      </a>
+
+      <!-- Bouton Accueil -->
+      <a class="home-link" routerLink="/home">
+        <ion-icon name="arrow-back-outline" aria-hidden="true"></ion-icon>
+        <span>Accueil</span>
+      </a>
+
+    </div>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="matching-content">
+
+  <main class="matching-page">
+
+    <!-- Présentation -->
+    <section class="matching-intro">
+      <p class="eyebrow">TON UNIVERS CINÉMATOGRAPHIQUE</p>
+
+      <h1>
+        Find your movie
+        <span>match.</span>
+      </h1>
+
+      <p class="intro-description">
+        Découvre les cinéphiles qui partagent tes goûts,
+        tes films préférés et ta passion pour le cinéma.
+      </p>
+    </section>
+
+    <!-- Résultats -->
+    <section class="matching-results">
+
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">COMPATIBILITÉ</p>
+          <h2>Tes connexions cinéma</h2>
+          <p class="section-description">
+            Les profils avec plus de 75 % de compatibilité.
+          </p>
+        </div>
+
+        <ion-button
+          fill="outline"
+          class="refresh-button"
+          (click)="loadMatches()"
+          [disabled]="loading"
+        >
+          <ion-icon name="refresh-outline" slot="start"></ion-icon>
+          Actualiser
+        </ion-button>
+      </div>
+
+      <!-- Chargement -->
+      @if (loading) {
+        <div class="matching-state">
+          <ion-spinner name="crescent"></ion-spinner>
+          <h3>Recherche de tes compatibilités</h3>
+          <p>Nous recherchons les cinéphiles qui te ressemblent.</p>
+        </div>
+      }
+
+      <!-- Erreur -->
+      @else if (errorMessage) {
+        <div class="matching-state error-state">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <h3>Une erreur est survenue</h3>
+          <p>{{ errorMessage }}</p>
+
+          <ion-button (click)="loadMatches()">
+            Réessayer
+          </ion-button>
+        </div>
+      }
+
+      <!-- Aucun résultat -->
+      @else if (matches.length === 0) {
+        <div class="matching-state empty-state">
+          <div class="empty-icon">
+            <ion-icon name="film-outline"></ion-icon>
+          </div>
+
+          <p class="eyebrow">TON PROCHAIN MATCH</p>
+          <h3>Pas encore de connexion</h3>
+
+          <p>
+            Ajoute des films à tes favoris pour découvrir
+            les utilisateurs qui partagent tes goûts.
+          </p>
+
+          <ion-button
+            routerLink="/favorites"
+            class="empty-action"
+          >
+            <ion-icon name="heart-outline" slot="start"></ion-icon>
+            Voir mes favoris
+          </ion-button>
+        </div>
+      }
+
+      <!-- Liste des matchs -->
+      @else {
+        <div class="matches-list">
+
+          @for (match of matches; track match.user.uid) {
+            <ion-card class="match-card">
+
+              <ion-card-header>
+                <div class="profile-row">
+
+                  <!-- Photo -->
+                  <ion-avatar class="profile-avatar">
+                    @if (match.user.photo) {
+                      <img
+                        [src]="match.user.photo"
+                        [alt]="match.user.prenom"
+                      />
+                    } @else {
+                      <div class="avatar-fallback">
+                        {{ getInitials(match.user.nom, match.user.prenom) }}
+                      </div>
+                    }
+                  </ion-avatar>
+
+                  <!-- Profil -->
+                  <div class="profile-info">
+                    <ion-card-title>
+                      {{ match.user.prenom }} {{ match.user.nom }}
+                    </ion-card-title>
+
+                    <p class="match-subtitle">
+                      Votre connexion cinématographique
+                    </p>
+                  </div>
+
+                  <!-- Compatibilité -->
+                  <div class="compatibility">
+                    <strong>{{ match.compatibility }}%</strong>
+                    <span>COMPATIBILITÉ</span>
+                  </div>
+
+                </div>
+              </ion-card-header>
+
+              <ion-card-content>
+
+                <!-- Films en commun -->
+                <div class="match-section">
+                  <div class="section-label">
+                    <ion-icon name="film-outline"></ion-icon>
+                    <h3>Films en commun</h3>
+                  </div>
+
+                  @if (match.sharedMovies.length > 0) {
+                    <div class="chips-container">
+                      @for (movie of match.sharedMovies; track movie.id) {
+                        <ion-chip>{{ movie.title }}</ion-chip>
+                      }
+                    </div>
+                  } @else {
+                    <p class="no-data">
+                      Vos goûts sont proches, même sans film identique.
+                    </p>
+                  }
+                </div>
+
+                <!-- Genres partagés -->
+                <div class="match-section">
+                  <div class="section-label">
+                    <ion-icon name="sparkles-outline"></ion-icon>
+                    <h3>Genres partagés</h3>
+                  </div>
+
+                  @if (match.sharedGenres.length > 0) {
+                    <div class="chips-container">
+                      @for (genre of match.sharedGenres; track genre) {
+                        <ion-chip>{{ genre }}</ion-chip>
+                      }
+                    </div>
+                  } @else {
+                    <p class="no-data">Aucun genre commun.</p>
+                  }
+                </div>
+
+              </ion-card-content>
+            </ion-card>
+          }
+
+        </div>
+      }
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="matching-footer">
+      <span>CINÉMATCH</span>
+      <p>YOUR NEXT CINEMATIC CONNECTION IS WAITING.</p>
+    </footer>
+
+  </main>
+
+</ion-content>

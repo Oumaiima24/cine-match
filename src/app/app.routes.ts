@@ -56,6 +56,14 @@ export const routes: Routes = [
       import('./favorites/favorites.page').then((m) => m.FavoritesPage),
   },
 
+  // Smart Matching
+  {
+    path: 'matching',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./matching/matching.page').then((m) => m.MatchingPage),
+  },
+
   // Liste des playlists
   {
     path: 'playlists',

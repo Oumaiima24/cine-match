@@ -585,5 +585,23 @@ a.discover-card:hover {
   .secondary-action {
     transition: none;
   }
+
+  .matching-nav,
+.matching-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.matching-card {
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.matching-card:hover {
+  transform: translateY(-5px);
+  border-color: #f5cb59;
+  transition: 0.25s ease;
+}
 }
 

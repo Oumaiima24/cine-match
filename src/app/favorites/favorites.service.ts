@@ -1,6 +1,7 @@
 
 import { Inject, Injectable, InjectionToken } from '@angular/core';
 import { Auth } from 'firebase/auth';
+
 import {
   Firestore,
   doc,
@@ -10,6 +11,7 @@ import {
 } from 'firebase/firestore';
 
 import { auth, db } from '../firebase';
+import { movies } from '../films/movie-catalog';
 
 interface FavoritesDependencies {
   auth: Auth;
@@ -21,142 +23,285 @@ interface FavoritesDependencies {
 }
 
 export const FAVORITES_FIREBASE =
-  new InjectionToken<FavoritesDependencies>('FAVORITES_FIREBASE', {
-    providedIn: 'root',
-    factory: () => ({
-      auth,
-      db,
-      doc,
-      getDoc,
-      runTransaction,
-      serverTimestamp,
-    }),
-  });
+  new InjectionToken<FavoritesDependencies>(
+    'FAVORITES_FIREBASE',
+    {
+      providedIn: 'root',
+      factory: () => ({
+        auth,
+        db,
+        doc,
+        getDoc,
+        runTransaction,
+        serverTimestamp,
+      }),
+    }
+  );
 
 @Injectable({
   providedIn: 'root',
 })
 export class FavoritesService {
+
   constructor(
     @Inject(FAVORITES_FIREBASE)
     private firebase: FavoritesDependencies
   ) {}
 
-  // Récupérer les favoris de l'utilisateur connecté
-  async getFavoriteIds(): Promise<string[]> {
-    console.log('[Favorites] Début du chargement');
 
-    const user = this.firebase.auth.currentUser;
+  // ==========================================
+  // 1. NETTOYER LES IDENTIFIANTS DES FILMS
+  // ==========================================
 
-    console.log(
-      '[Favorites] Utilisateur connecté :',
-      user?.uid ?? 'Aucun'
-    );
+  private cleanMovieIds(ids: unknown): string[] {
 
-    if (!user) {
-      throw new Error('NOT_AUTHENTICATED');
-    }
-
-    const favoriteRef = this.firebase.doc(
-      this.firebase.db,
-      'favorites',
-      user.uid
-    );
-
-    console.log('[Favorites] Lecture Firestore en cours...');
-
-    const snapshot = await this.firebase.getDoc(favoriteRef);
-
-    console.log('[Favorites] Réponse Firestore reçue');
-
-    if (!snapshot.exists()) {
-      console.log('[Favorites] Aucun document trouvé');
+    if (!Array.isArray(ids)) {
       return [];
     }
 
-    const ids = (snapshot.data()['movieIds'] ?? []) as string[];
+    const validIds = new Set(
+      movies.map(movie => movie.id)
+    );
 
-    console.log('[Favorites] Films récupérés :', ids);
-
-    return ids;
+    return [
+      ...new Set(
+        ids.filter(
+          (id): id is string =>
+            typeof id === 'string' &&
+            validIds.has(id)
+        )
+      ),
+    ];
   }
 
-  // Vérifier si un film est favori
-  async isFavorite(movieId: string): Promise<boolean> {
+
+  // ==========================================
+  // 2. VÉRIFIER LE COMPTE CONNECTÉ
+  // ==========================================
+
+  private async getActiveUserUid(): Promise<string> {
+
+    const user = this.firebase.auth.currentUser;
+
+    if (!user) {
+      throw new Error('NOT_AUTHENTICATED');
+    }
+
+    const userRef = this.firebase.doc(
+      this.firebase.db,
+      'users',
+      user.uid
+    );
+
+    const userSnapshot = await this.firebase.getDoc(
+      userRef
+    );
+
+    if (!userSnapshot.exists()) {
+      throw new Error('USER_PROFILE_NOT_FOUND');
+    }
+
+    const userData = userSnapshot.data();
+
+    if (
+      userData['active'] !== true ||
+      userData['role'] !== 'user'
+    ) {
+      throw new Error('ACCOUNT_DISABLED');
+    }
+
+    return user.uid;
+  }
+
+
+  // ==========================================
+  // 3. SYNCHRONISER LES FAVORIS
+  // ==========================================
+
+  private async synchronizeFavorites(
+    movieIds: string[]
+  ): Promise<void> {
+
+    const user = this.firebase.auth.currentUser;
+
+    if (!user) {
+      throw new Error('NOT_AUTHENTICATED');
+    }
+
+    const uid = user.uid;
+
+    const userRef = this.firebase.doc(
+      this.firebase.db,
+      'users',
+      uid
+    );
+
+    const favoriteRef = this.firebase.doc(
+      this.firebase.db,
+      'favorites',
+      uid
+    );
+
+    const matchingRef = this.firebase.doc(
+      this.firebase.db,
+      'matchingFavorites',
+      uid
+    );
+
+    await this.firebase.runTransaction(
+      this.firebase.db,
+      async (transaction) => {
+
+        // Lire les documents avant toute écriture
+        const [
+          userSnapshot,
+          matchingSnapshot
+        ] = await Promise.all([
+          transaction.get(userRef),
+          transaction.get(matchingRef),
+        ]);
+
+        // Vérifier le profil privé
+        if (!userSnapshot.exists()) {
+          throw new Error('USER_PROFILE_NOT_FOUND');
+        }
+
+        const userData = userSnapshot.data();
+
+        if (
+          userData['active'] !== true ||
+          userData['role'] !== 'user'
+        ) {
+          throw new Error('ACCOUNT_DISABLED');
+        }
+
+        // Ne jamais réactiver un document Matching désactivé
+        if (
+          matchingSnapshot.exists() &&
+          matchingSnapshot.data()['active'] !== true
+        ) {
+          throw new Error('MATCHING_ACCOUNT_DISABLED');
+        }
+
+        const updatedAt =
+          this.firebase.serverTimestamp();
+
+        // Favoris personnels
+        transaction.set(favoriteRef, {
+          userId: uid,
+          movieIds,
+          updatedAt,
+        });
+
+        // Favoris destinés au Matching
+        transaction.set(matchingRef, {
+          uid,
+          userId: uid,
+          movieIds,
+          active: true,
+          updatedAt,
+        });
+      }
+    );
+
+    console.log(
+      '[Favorites] Synchronisation terminée :',
+      movieIds
+    );
+  }
+
+
+  // ==========================================
+  // 4. RÉCUPÉRER LES FAVORIS
+  // ==========================================
+
+  async getFavoriteIds(): Promise<string[]> {
+
+    const uid = await this.getActiveUserUid();
+
+    const favoriteRef = this.firebase.doc(
+      this.firebase.db,
+      'favorites',
+      uid
+    );
+
+    const snapshot = await this.firebase.getDoc(
+      favoriteRef
+    );
+
+    if (!snapshot.exists()) {
+      return [];
+    }
+
+    const currentIds = snapshot.data()['movieIds'];
+
+    const validIds = this.cleanMovieIds(currentIds);
+
+    // Nettoyer les anciens identifiants invalides
+    if (
+      JSON.stringify(currentIds) !==
+      JSON.stringify(validIds)
+    ) {
+      await this.synchronizeFavorites(validIds);
+    }
+
+    return validIds;
+  }
+
+
+  // ==========================================
+  // 5. VÉRIFIER SI UN FILM EST FAVORI
+  // ==========================================
+
+  async isFavorite(
+    movieId: string
+  ): Promise<boolean> {
+
     const favoriteIds = await this.getFavoriteIds();
+
     return favoriteIds.includes(movieId);
   }
 
-  // Ajouter un film aux favoris
-  async addFavorite(movieId: string): Promise<void> {
-    const user = this.firebase.auth.currentUser;
 
-    if (!user) {
-      throw new Error('NOT_AUTHENTICATED');
+  // ==========================================
+  // 6. AJOUTER UN FAVORI
+  // ==========================================
+
+  async addFavorite(
+    movieId: string
+  ): Promise<void> {
+
+    // Vérifier que le film existe dans le catalogue
+    if (!movies.some(movie => movie.id === movieId)) {
+      throw new Error('INVALID_MOVIE_ID');
     }
 
-    const favoriteRef = this.firebase.doc(
-      this.firebase.db,
-      'favorites',
-      user.uid
-    );
+    const currentIds = await this.getFavoriteIds();
 
-    await this.firebase.runTransaction(
-      this.firebase.db,
-      async (transaction) => {
-        const snapshot = await transaction.get(favoriteRef);
+    const updatedIds = this.cleanMovieIds([
+      ...currentIds,
+      movieId,
+    ]);
 
-        const currentIds: string[] = snapshot.exists()
-          ? (snapshot.data()['movieIds'] ?? []) as string[]
-          : [];
-
-        if (currentIds.includes(movieId)) {
-          return;
-        }
-
-        transaction.set(favoriteRef, {
-          userId: user.uid,
-          movieIds: [...currentIds, movieId],
-          updatedAt: this.firebase.serverTimestamp(),
-        });
-      }
-    );
+    await this.synchronizeFavorites(updatedIds);
   }
 
-  // Supprimer un film des favoris
-  async removeFavorite(movieId: string): Promise<void> {
-    const user = this.firebase.auth.currentUser;
 
-    if (!user) {
-      throw new Error('NOT_AUTHENTICATED');
-    }
+  // ==========================================
+  // 7. RETIRER UN FAVORI
+  // ==========================================
 
-    const favoriteRef = this.firebase.doc(
-      this.firebase.db,
-      'favorites',
-      user.uid
+  async removeFavorite(
+    movieId: string
+  ): Promise<void> {
+
+    const currentIds = await this.getFavoriteIds();
+
+    const updatedIds = currentIds.filter(
+      id => id !== movieId
     );
 
-    await this.firebase.runTransaction(
-      this.firebase.db,
-      async (transaction) => {
-        const snapshot = await transaction.get(favoriteRef);
-
-        if (!snapshot.exists()) {
-          return;
-        }
-
-        const currentIds: string[] =
-          (snapshot.data()['movieIds'] ?? []) as string[];
-
-        transaction.set(favoriteRef, {
-          userId: user.uid,
-          movieIds: currentIds.filter((id) => id !== movieId),
-          updatedAt: this.firebase.serverTimestamp(),
-        });
-      }
-    );
+    await this.synchronizeFavorites(updatedIds);
   }
+
 }
-
-

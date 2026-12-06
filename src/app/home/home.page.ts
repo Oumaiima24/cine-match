@@ -7,6 +7,17 @@ import {
   IonIcon,
 } from '@ionic/angular';
 
+import { addIcons } from 'ionicons';
+
+import {
+  filmOutline,
+  heartOutline,
+  arrowForwardOutline,
+  arrowBackOutline,
+  peopleOutline,
+  sparklesOutline,
+} from 'ionicons/icons';
+
 import { AuthService } from '../auth/auth.service';
 import { Movie, movies } from '../films/movie-catalog';
 
@@ -24,7 +35,18 @@ export class HomePage {
   constructor(
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) {
+
+    // Enregistrer les icônes Ionic utilisées sur la page
+    addIcons({
+      filmOutline,
+      heartOutline,
+      arrowForwardOutline,
+      arrowBackOutline,
+      peopleOutline,
+      sparklesOutline,
+    });
+  }
 
   // Retirer le focus avant de quitter la page
   blurLink(event: MouseEvent): void {
@@ -56,5 +78,3 @@ export class HomePage {
     }
   }
 }
-
-
