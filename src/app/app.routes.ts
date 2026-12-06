@@ -2,6 +2,7 @@
 import type { Routes } from '@angular/router';
 
 import { authGuard } from './auth/auth.guard';
+import { userGuard } from './auth/user.guard';
 
 export const routes: Routes = [
   // Accueil
@@ -26,56 +27,58 @@ export const routes: Routes = [
       import('./auth/login/login.page').then((m) => m.LoginPage),
   },
 
-  // Profil utilisateur
+  // Profil utilisateur : utilisateurs uniquement
   {
     path: 'profile',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./profile/profile.page').then((m) => m.ProfilePage),
   },
 
-  // Catalogue des films
+  // Catalogue des films : utilisateurs uniquement
   {
     path: 'films',
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./films/catalog.page').then((m) => m.CatalogPage),
   },
 
-  // Détails d'un film
+  // Détails d'un film : utilisateurs uniquement
   {
     path: 'films/:id',
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./films/movie.page').then((m) => m.MoviePage),
   },
 
-  // Favoris de l'utilisateur
+  // Favoris : utilisateurs uniquement
   {
     path: 'favorites',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./favorites/favorites.page').then((m) => m.FavoritesPage),
   },
 
-  // Smart Matching
+  // Smart Matching : utilisateurs uniquement
   {
     path: 'matching',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./matching/matching.page').then((m) => m.MatchingPage),
   },
 
-  // Liste des playlists
+  // Liste des playlists : utilisateurs uniquement
   {
     path: 'playlists',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./playlists/playlists.page').then((m) => m.PlaylistsPage),
   },
 
-  // Détails d'une playlist
+  // Détails d'une playlist : utilisateurs uniquement
   {
     path: 'playlists/:id',
-    canActivate: [authGuard],
+    canActivate: [authGuard, userGuard],
     loadComponent: () =>
       import('./playlists/playlist-detail.page').then(
         (m) => m.PlaylistDetailPage

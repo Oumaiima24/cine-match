@@ -67,7 +67,7 @@
           <p class="feature-meta">
             <span>{{ featured?.year }}</span>
             <span>{{ featured?.minutes }} min</span>
-            <span>{{ featured?.genres[0] }}</span>
+            <span>{{ featured?.genres?.[0] }}</span>
           </p>
 
           <p class="feature-summary">{{ featured?.synopsis }}</p>
@@ -106,7 +106,7 @@
                   >
 
                   <span class="slide-caption">
-                    <small>{{ film.genres[0] }}</small>
+                    <small>{{ film.genres?.[0] }}</small>
                     <strong>{{ film.title }}</strong>
                   </span>
 
@@ -251,6 +251,25 @@
 
               <div class="movie-card-wrapper">
 
+                <!-- Bouton favori -->
+                <button
+                  type="button"
+                  class="favorite-icon-button"
+                  [class.is-favorite]="isFavorite(movie.id)"
+                  [disabled]="favoriteLoading.has(movie.id)"
+                  [attr.aria-label]="isFavorite(movie.id)
+                    ? 'Retirer ' + movie.title + ' des favoris'
+                    : 'Ajouter ' + movie.title + ' aux favoris'"
+                  [attr.aria-pressed]="isFavorite(movie.id)"
+                  (click)="toggleFavorite(movie, $event)"
+                >
+                  <ion-icon
+                    [name]="isFavorite(movie.id) ? 'heart' : 'heart-outline'"
+                    aria-hidden="true"
+                  ></ion-icon>
+                </button>
+
+                <!-- Carte du film -->
                 <a
                   class="movie-card"
                   [routerLink]="['/films', movie.id]"
@@ -281,12 +300,13 @@
                     <p>
                       {{ movie.year }}
                       <span>·</span>
-                      {{ movie.genres[0] }}
+                      {{ movie.genres?.[0] }}
                     </p>
                   </div>
 
                 </a>
 
+                <!-- Bouton playlist -->
                 <button
                   type="button"
                   class="playlist-icon-button"

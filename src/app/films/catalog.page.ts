@@ -2,13 +2,25 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import {
+  filmOutline,
+  heart,
+  heartOutline,
+  arrowForwardOutline,
+  arrowBackOutline,
+  searchOutline,
+  listOutline,
+} from 'ionicons/icons';
 
-import { Movie, movies } from './movie-catalog';
+import { movies, type Movie } from './movie-catalog';
 
 import {
   PlaylistService,
-  type Playlist
+  type Playlist,
 } from '../playlists/playlist.service';
+
+import { FavoritesService } from '../favorites/favorites.service';
 
 function normalizeText(text: string): string {
   return text
@@ -24,7 +36,6 @@ function normalizeText(text: string): string {
   styleUrl: './films.scss',
 })
 export class CatalogPage {
-
   // Films du catalogue
   movies: Movie[] = [];
 
@@ -45,6 +56,10 @@ export class CatalogPage {
   loadError = false;
   private loadingInProgress = false;
 
+  // Gestion des favoris
+  favoriteIds = new Set<string>();
+  favoriteLoading = new Set<string>();
+
   // États de la fenêtre des playlists
   playlistModalOpen = false;
   selectedMovieForPlaylist: Movie | null = null;
@@ -59,8 +74,19 @@ export class CatalogPage {
 
   constructor(
     private playlistService: PlaylistService,
+    private favoritesService: FavoritesService,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+    addIcons({
+      filmOutline,
+      heart,
+      heartOutline,
+      arrowForwardOutline,
+      arrowBackOutline,
+      searchOutline,
+      listOutline,
+    });
+  }
 
   // Film actuellement mis en avant
   get featured(): Movie | undefined {
@@ -94,9 +120,17 @@ export class CatalogPage {
     this.selectedFeatureIndex = index;
   }
 
-  // Charger les films à chaque entrée dans la page
-  ionViewWillEnter(): void {
-    void this.loadMovies();
+  // =====================================
+  // CHARGEMENT DU CATALOGUE
+  // =====================================
+
+  async ionViewWillEnter(): Promise<void> {
+    await Promise.all([
+      this.loadMovies(),
+      this.loadFavorites(),
+    ]);
+
+    this.changeDetector.markForCheck();
   }
 
   // Charger les films depuis le catalogue local
@@ -125,7 +159,7 @@ export class CatalogPage {
       );
 
       const previousIndex = this.featuredMovies.findIndex(
-        movie => movie.id === previousFeatureId
+        (movie) => movie.id === previousFeatureId
       );
 
       this.selectedFeatureIndex = Math.max(0, previousIndex);
@@ -133,8 +167,8 @@ export class CatalogPage {
       // Générer les genres
       this.genres = [
         ...new Set(
-          this.movies.flatMap(movie => movie.genres)
-        )
+          this.movies.flatMap((movie) => movie.genres)
+        ),
       ].sort((a, b) => a.localeCompare(b, 'fr'));
 
       if (
@@ -161,26 +195,93 @@ export class CatalogPage {
     }
   }
 
-  // Rechercher un film
+  // =====================================
+  // GESTION DES FAVORIS
+  // =====================================
+
+  async loadFavorites(): Promise<void> {
+    try {
+      const ids = await this.favoritesService.getFavoriteIds();
+
+      this.favoriteIds = new Set(ids);
+
+    } catch (error) {
+      console.error(
+        '[Catalog] Erreur lors du chargement des favoris :',
+        error
+      );
+
+      this.favoriteIds = new Set<string>();
+
+    } finally {
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  // Vérifier si un film est favori
+  isFavorite(movieId: string): boolean {
+    return this.favoriteIds.has(movieId);
+  }
+
+  // Ajouter ou retirer un favori
+  async toggleFavorite(
+    movie: Movie,
+    event: MouseEvent
+  ): Promise<void> {
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (this.favoriteLoading.has(movie.id)) {
+      return;
+    }
+
+    const wasFavorite = this.favoriteIds.has(movie.id);
+
+    this.favoriteLoading.add(movie.id);
+    this.changeDetector.markForCheck();
+
+    try {
+      if (wasFavorite) {
+        await this.favoritesService.removeFavorite(movie.id);
+        this.favoriteIds.delete(movie.id);
+
+      } else {
+        await this.favoritesService.addFavorite(movie.id);
+        this.favoriteIds.add(movie.id);
+      }
+
+    } catch (error) {
+      console.error(
+        '[Catalog] Erreur lors de la modification des favoris :',
+        error
+      );
+
+    } finally {
+      this.favoriteLoading.delete(movie.id);
+      this.changeDetector.markForCheck();
+    }
+  }
+
+  // =====================================
+  // RECHERCHE ET FILTRES
+  // =====================================
+
   search(text: string): void {
     this.searchText = text;
     this.filterMovies();
   }
 
-  // Filtrer par genre
   selectGenre(genre: string | null): void {
     this.selectedGenre = genre;
     this.filterMovies();
   }
 
-  // Réinitialiser les filtres
   resetFilters(): void {
     this.searchText = '';
     this.selectedGenre = null;
     this.filterMovies();
   }
 
-  // Appliquer les filtres
   private filterMovies(): void {
     const words = normalizeText(
       this.searchText.trim()
@@ -188,7 +289,7 @@ export class CatalogPage {
 
     const genre = this.selectedGenre;
 
-    this.visibleMovies = this.movies.filter(movie => {
+    this.visibleMovies = this.movies.filter((movie) => {
       const matchesGenre =
         genre === null || movie.genres.includes(genre);
 
@@ -197,11 +298,11 @@ export class CatalogPage {
           movie.title,
           movie.year,
           ...movie.cast,
-          ...movie.genres
+          ...movie.genres,
         ].join(' ')
       );
 
-      const matchesSearch = words.every(word =>
+      const matchesSearch = words.every((word) =>
         movieText.includes(word)
       );
 
@@ -273,7 +374,7 @@ export class CatalogPage {
     }
 
     const selectedPlaylist = this.playlists.find(
-      playlist => playlist.id === this.selectedPlaylistId
+      (playlist) => playlist.id === this.selectedPlaylistId
     );
 
     if (!selectedPlaylist) {
@@ -311,7 +412,7 @@ export class CatalogPage {
 
       selectedPlaylist.movieIds = [
         ...selectedPlaylist.movieIds,
-        this.selectedMovieForPlaylist.id
+        this.selectedMovieForPlaylist.id,
       ];
 
     } catch (error) {

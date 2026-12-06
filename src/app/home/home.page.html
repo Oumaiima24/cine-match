@@ -26,47 +26,67 @@
 
       <nav class="home-navigation" aria-label="Navigation principale">
 
-        <!-- Catalogue -->
-        <a routerLink="/films" (click)="blurLink($event)">
-          Catalogue
-        </a>
+        @if (isAdmin) {
 
-        <!-- Favoris -->
-        <a
-          routerLink="/favorites"
-          class="favorites-nav"
-          (click)="blurLink($event)"
-        >
-          <ion-icon name="heart-outline"></ion-icon>
-          Mes favoris
-        </a>
+          <!-- Navigation administrateur -->
+          <a
+            routerLink="/admin/films/nouveau"
+            (click)="blurLink($event)"
+          >
+            Ajouter un film
+          </a>
 
-        <!-- Playlists -->
-        <a
-          routerLink="/playlists"
-          class="playlists-nav"
-          (click)="blurLink($event)"
-        >
-          <span class="playlist-symbol" aria-hidden="true">▤</span>
-          Mes playlists
-        </a>
+          <a
+            routerLink="/admin/utilisateurs"
+            (click)="blurLink($event)"
+          >
+            Gérer les utilisateurs
+          </a>
 
-        <!-- Matching -->
-        <a
-          routerLink="/matching"
-          class="matching-nav"
-          (click)="blurLink($event)"
-        >
-          <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-          Matching
-        </a>
+        } @else {
 
-        <!-- Profil -->
-        <button type="button" (click)="goToProfile($event)">
-          Profil
-        </button>
+          <!-- Navigation utilisateur -->
+          <a routerLink="/films" (click)="blurLink($event)">
+            Catalogue
+          </a>
 
-        <!-- Déconnexion -->
+          <a
+            routerLink="/favorites"
+            class="favorites-nav"
+            (click)="blurLink($event)"
+          >
+            <ion-icon name="heart-outline" aria-hidden="true"></ion-icon>
+            Mes favoris
+          </a>
+
+          <a
+            routerLink="/playlists"
+            class="playlists-nav"
+            (click)="blurLink($event)"
+          >
+            <span class="playlist-symbol" aria-hidden="true">▤</span>
+            Mes playlists
+          </a>
+
+          <a
+            routerLink="/matching"
+            class="matching-nav"
+            (click)="blurLink($event)"
+          >
+            <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
+            Matching
+          </a>
+
+          <button
+            type="button"
+            (click)="goToProfile($event)"
+          >
+            Profil
+          </button>
+
+        }
+
+        <!-- Déconnexion pour les deux rôles -->
         <button
           type="button"
           class="logout-button"
@@ -77,75 +97,118 @@
       </nav>
     </header>
 
-    <!-- Présentation principale -->
+    <!-- Contenu principal -->
     <main>
+
+      <!-- Présentation principale -->
       <section class="home-hero">
         <div class="hero-content">
 
           <p class="hero-eyebrow">
             <span></span>
-            BIENVENUE DANS TON UNIVERS CINÉMATOGRAPHIQUE
+            @if (isAdmin) {
+              ESPACE ADMINISTRATION CINÉMATCH
+            } @else {
+              BIENVENUE DANS TON UNIVERS CINÉMATOGRAPHIQUE
+            }
           </p>
 
           <h1>
-            Chaque film<br>
-            raconte une<br>
-            <span>histoire.</span>
+            @if (isAdmin) {
+              Le cinéma<br>
+              prend une<br>
+              <span>nouvelle dimension.</span>
+            } @else {
+              Chaque film<br>
+              raconte une<br>
+              <span>histoire.</span>
+            }
           </h1>
 
           <p class="hero-description">
-            Et si le prochain était ton préféré ?
-            Explore notre collection, découvre de nouveaux univers
-            et retrouve les films qui te ressemblent.
+            @if (isAdmin) {
+              Gérez votre catalogue de films et les comptes des utilisateurs
+              depuis votre espace d'administration.
+            } @else {
+              Et si le prochain était ton préféré ?
+              Explore notre collection, découvre de nouveaux univers
+              et retrouve les films qui te ressemblent.
+            }
           </p>
 
           <div class="hero-actions">
 
-            <!-- Explorer les films -->
-            <a
-              class="primary-action"
-              routerLink="/films"
-              (click)="blurLink($event)"
-            >
-              Explorer les films
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
+            @if (isAdmin) {
 
-            <!-- Mes favoris -->
-            <a
-              class="secondary-action"
-              routerLink="/favorites"
-              (click)="blurLink($event)"
-            >
-              <ion-icon name="heart-outline"></ion-icon>
-              Mes favoris
-            </a>
+              <!-- Actions administrateur -->
+              <a
+                class="primary-action"
+                routerLink="/admin/films/nouveau"
+                (click)="blurLink($event)"
+              >
+                Ajouter un film
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </a>
 
-            <!-- Mes playlists -->
-            <a
-              class="secondary-action playlist-action"
-              routerLink="/playlists"
-              (click)="blurLink($event)"
-            >
-              <span class="playlist-symbol" aria-hidden="true">▤</span>
-              Mes playlists
-            </a>
+              <a
+                class="secondary-action"
+                routerLink="/admin/utilisateurs"
+                (click)="blurLink($event)"
+              >
+                <ion-icon name="people-outline"></ion-icon>
+                Gérer les utilisateurs
+              </a>
 
-            <!-- Matching -->
-            <a
-              class="secondary-action matching-action"
-              routerLink="/matching"
-              (click)="blurLink($event)"
-            >
-              <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-              Découvrir mon match
-            </a>
+            } @else {
+
+              <!-- Actions utilisateur -->
+              <a
+                class="primary-action"
+                routerLink="/films"
+                (click)="blurLink($event)"
+              >
+                Explorer les films
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </a>
+
+              <a
+                class="secondary-action"
+                routerLink="/favorites"
+                (click)="blurLink($event)"
+              >
+                <ion-icon name="heart-outline"></ion-icon>
+                Mes favoris
+              </a>
+
+              <a
+                class="secondary-action playlist-action"
+                routerLink="/playlists"
+                (click)="blurLink($event)"
+              >
+                <span class="playlist-symbol" aria-hidden="true">▤</span>
+                Mes playlists
+              </a>
+
+              <a
+                class="secondary-action matching-action"
+                routerLink="/matching"
+                (click)="blurLink($event)"
+              >
+                <ion-icon name="people-outline"></ion-icon>
+                Découvrir mon match
+              </a>
+
+            }
 
           </div>
 
           <div class="hero-note">
             <span class="note-line"></span>
-            TON PROCHAIN COUP DE CŒUR T'ATTEND
+            @if (isAdmin) {
+              GÉREZ VOTRE UNIVERS CINÉMATOGRAPHIQUE
+            } @else {
+              TON PROCHAIN COUP DE CŒUR T'ATTEND
+            }
           </div>
         </div>
 
@@ -161,12 +224,25 @@
 
             <div class="poster-caption">
               <span>À DÉCOUVRIR</span>
+
               <h2>{{ featuredFilm.title }}</h2>
+
               <p>
                 {{ featuredFilm.year }} ·
                 {{ featuredFilm.minutes }} min
               </p>
             </div>
+
+            @if (!isAdmin) {
+              <a
+                class="card-link"
+                [routerLink]="['/films', featuredFilm.id]"
+                (click)="blurLink($event)"
+              >
+                Voir la fiche
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </a>
+            }
           </div>
         </div>
       </section>
@@ -175,108 +251,177 @@
       <section class="home-discover">
         <div class="discover-heading">
           <div>
-            <p class="section-eyebrow">TON EXPÉRIENCE CINÉMATCH</p>
-            <h2>Le cinéma, à ta façon.</h2>
+            <p class="section-eyebrow">
+              @if (isAdmin) {
+                ESPACE ADMINISTRATION
+              } @else {
+                TON EXPÉRIENCE CINÉMATCH
+              }
+            </p>
+
+            <h2>
+              @if (isAdmin) {
+                Gérez votre plateforme.
+              } @else {
+                Le cinéma, à ta façon.
+              }
+            </h2>
           </div>
 
           <p>
-            Découvre, collectionne et trouve ton prochain film préféré.
+            @if (isAdmin) {
+              Gérez les films et les utilisateurs de CinéMatch.
+            } @else {
+              Découvre, collectionne et trouve ton prochain film préféré.
+            }
           </p>
         </div>
 
         <div class="discover-grid">
 
-          <!-- Catalogue -->
-          <a
-            class="discover-card"
-            routerLink="/films"
-            (click)="blurLink($event)"
-          >
-            <span class="discover-icon">
-              <ion-icon name="film-outline"></ion-icon>
-            </span>
+          @if (isAdmin) {
 
-            <h3>Explore les films</h3>
+            <!-- Ajouter un film -->
+            <a
+              class="discover-card"
+              routerLink="/admin/films/nouveau"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <ion-icon name="film-outline"></ion-icon>
+              </span>
 
-            <p>
-              Parcours notre catalogue et découvre de nouvelles histoires.
-            </p>
+              <h3>Ajouter un film</h3>
 
-            <span class="card-link">
-              Découvrir
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
-          </a>
+              <p>
+                Enrichissez le catalogue en ajoutant de nouveaux films.
+              </p>
 
-          <!-- Favoris -->
-          <a
-            class="discover-card"
-            routerLink="/favorites"
-            (click)="blurLink($event)"
-          >
-            <span class="discover-icon">
-              <ion-icon name="heart-outline"></ion-icon>
-            </span>
+              <span class="card-link">
+                Ajouter
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
 
-            <h3>Garde tes favoris</h3>
+            <!-- Gérer les utilisateurs -->
+            <a
+              class="discover-card"
+              routerLink="/admin/utilisateurs"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </span>
 
-            <p>
-              Retrouve facilement les films que tu souhaites revoir.
-            </p>
+              <h3>Gérer les utilisateurs</h3>
 
-            <span class="card-link">
-              Ma collection
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
-          </a>
+              <p>
+                Consultez les comptes et gérez leur activation
+                ou leur désactivation.
+              </p>
 
-          <!-- Playlists -->
-          <a
-            class="discover-card"
-            routerLink="/playlists"
-            (click)="blurLink($event)"
-          >
-            <span class="discover-icon">
-              <span class="playlist-symbol" aria-hidden="true">▤</span>
-            </span>
+              <span class="card-link">
+                Gérer les comptes
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
 
-            <h3>Crée tes playlists</h3>
+          } @else {
 
-            <p>
-              Organise tes films préférés dans des collections personnalisées.
-            </p>
+            <!-- Catalogue -->
+            <a
+              class="discover-card"
+              routerLink="/films"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <ion-icon name="film-outline"></ion-icon>
+              </span>
 
-            <span class="card-link">
-              Mes playlists
-              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-            </span>
-          </a>
+              <h3>Explore les films</h3>
 
-          <!-- Matching -->
-          <a
-            class="discover-card matching-card"
-            routerLink="/matching"
-            (click)="blurLink($event)"
-          >
-            <span class="discover-icon">
-              <ion-icon name="people-outline" aria-hidden="true"></ion-icon>
-            </span>
+              <p>
+                Parcours notre catalogue et découvre de nouvelles histoires.
+              </p>
 
-            <h3>Découvre ton match</h3>
+              <span class="card-link">
+                Découvrir
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
 
-            <p>
-              Trouve les cinéphiles qui partagent tes goûts et découvre
-              votre compatibilité cinématographique.
-            </p>
+            <!-- Favoris -->
+            <a
+              class="discover-card"
+              routerLink="/favorites"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <ion-icon name="heart-outline"></ion-icon>
+              </span>
 
-            <span class="card-link">
-              Trouver mon match
-              <ion-icon name="arrow-forward-outline" aria-hidden="true"></ion-icon>
-            </span>
-          </a>
+              <h3>Garde tes favoris</h3>
+
+              <p>
+                Retrouve facilement les films que tu souhaites revoir.
+              </p>
+
+              <span class="card-link">
+                Mes favoris
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
+
+            <!-- Playlists -->
+            <a
+              class="discover-card"
+              routerLink="/playlists"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <span class="playlist-symbol" aria-hidden="true">▤</span>
+              </span>
+
+              <h3>Crée tes playlists</h3>
+
+              <p>
+                Organise tes films préférés dans des collections personnalisées.
+              </p>
+
+              <span class="card-link">
+                Mes playlists
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
+
+            <!-- Matching -->
+            <a
+              class="discover-card matching-card"
+              routerLink="/matching"
+              (click)="blurLink($event)"
+            >
+              <span class="discover-icon">
+                <ion-icon name="people-outline"></ion-icon>
+              </span>
+
+              <h3>Découvre ton match</h3>
+
+              <p>
+                Trouve les cinéphiles qui partagent tes goûts et découvre
+                votre compatibilité cinématographique.
+              </p>
+
+              <span class="card-link">
+                Trouver mon match
+                <ion-icon name="arrow-forward-outline"></ion-icon>
+              </span>
+            </a>
+
+          }
 
         </div>
       </section>
+
     </main>
 
     <!-- Footer -->
@@ -287,4 +432,3 @@
 
   </div>
 </ion-content>
-
