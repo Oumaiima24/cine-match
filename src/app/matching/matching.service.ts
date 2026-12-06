@@ -8,7 +8,8 @@ import {
 } from 'firebase/firestore';
 
 import { auth, db } from '../firebase';
-import { movies, Movie } from '../films/movie-catalog';
+import type { Movie } from '../films/movie-catalog';
+import { MovieService } from '../films/movie.service';
 
 export interface MatchingProfile {
   uid: string;
@@ -37,6 +38,7 @@ export interface MatchingResult {
   providedIn: 'root',
 })
 export class MatchingService {
+  constructor(private movieService: MovieService) {}
 
   private jaccard<T>(a: Set<T>, b: Set<T>): number {
     if (a.size === 0 || b.size === 0) {
@@ -47,10 +49,6 @@ export class MatchingService {
     const union = new Set([...a, ...b]).size;
 
     return union === 0 ? 0 : intersection / union;
-  }
-
-  private getUserMovies(movieIds: string[]): Movie[] {
-    return movies.filter(movie => movieIds.includes(movie.id));
   }
 
   private getGenres(userMovies: Movie[]): Set<string> {
@@ -83,16 +81,13 @@ export class MatchingService {
   }
 
   private calculateCompatibility(
-    myMovieIds: string[],
-    otherMovieIds: string[]
+    myMovies: Movie[],
+    otherMovies: Movie[]
   ): number {
 
-    const myMovies = this.getUserMovies(myMovieIds);
-    const otherMovies = this.getUserMovies(otherMovieIds);
-
     const favoriteScore = this.jaccard(
-      new Set(myMovieIds),
-      new Set(otherMovieIds)
+      new Set(myMovies.map(movie => movie.id)),
+      new Set(otherMovies.map(movie => movie.id))
     );
 
     const genreScore = this.jaccard(
@@ -153,11 +148,16 @@ export class MatchingService {
     try {
       console.log('MATCHING 3 : Requêtes Firebase lancées');
 
-      const [profilesSnapshot, favoritesSnapshot] =
+      const [profilesSnapshot, favoritesSnapshot, catalog] =
         await Promise.all([
           getDocs(profilesQuery),
           getDocs(favoritesQuery),
+          this.movieService.getMovies(),
         ]);
+      const moviesById = new Map(catalog.map(movie => [movie.id, movie]));
+      const getMovies = (ids: string[]) => ids
+        .map(id => moviesById.get(id))
+        .filter((movie): movie is Movie => movie !== undefined);
 
       console.log(
         'MATCHING 4 : Nombre de profils',
@@ -197,7 +197,8 @@ export class MatchingService {
         myMovieIds
       );
 
-      if (myMovieIds.length === 0) {
+      const myMovies = getMovies(myMovieIds);
+      if (myMovies.length === 0) {
         console.warn(
           'MATCHING : Aucun favori trouvé pour le compte connecté'
         );
@@ -239,14 +240,15 @@ export class MatchingService {
           otherMovieIds
         );
 
-        if (otherMovieIds.length === 0) {
+        const otherMovies = getMovies(otherMovieIds);
+        if (otherMovies.length === 0) {
           console.log('MATCHING : Aucun favori pour ce profil');
           return;
         }
 
         const compatibility = this.calculateCompatibility(
-          myMovieIds,
-          otherMovieIds
+          myMovies,
+          otherMovies
         );
 
         console.log(
@@ -262,7 +264,7 @@ export class MatchingService {
             otherMovieIds.includes(id)
           );
 
-          const sharedMovies = this.getUserMovies(sharedIds);
+          const sharedMovies = getMovies(sharedIds);
 
           const sharedGenres = [
             ...this.getGenres(sharedMovies),

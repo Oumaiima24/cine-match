@@ -2,7 +2,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnInit,
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
@@ -10,6 +9,7 @@ import { IonContent, IonIcon } from '@ionic/angular';
 
 import { FavoritesService } from './favorites.service';
 import { Movie, movies } from '../films/movie-catalog';
+import { MovieService } from '../films/movie.service';
 
 @Component({
   selector: 'app-favorites-page',
@@ -22,7 +22,7 @@ import { Movie, movies } from '../films/movie-catalog';
   templateUrl: './favorites.page.html',
   styleUrl: './favorites.page.scss',
 })
-export class FavoritesPage implements OnInit {
+export class FavoritesPage {
 
   // Liste des films favoris
   favoriteMovies: Movie[] = [];
@@ -36,11 +36,12 @@ export class FavoritesPage implements OnInit {
 
   constructor(
     private favoritesService: FavoritesService,
+    private movieService: MovieService,
     private cdr: ChangeDetectorRef
   ) {}
 
   // Initialisation de la page
-  async ngOnInit(): Promise<void> {
+  async ionViewWillEnter(): Promise<void> {
     await this.loadFavorites();
   }
 
@@ -53,54 +54,11 @@ export class FavoritesPage implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      console.log('========== FAVORITES DEBUG ==========');
-
-      // Vérifier les IDs présents dans le catalogue
-      console.log(
-        'CATALOGUE - IDs disponibles :',
-        movies.map(movie => movie.id)
-      );
-
-      // Récupérer les favoris depuis Firebase
-      const favoriteIds =
-        await this.favoritesService.getFavoriteIds();
-
-      console.log(
-        'FAVORITES DEBUG - IDs reçus :',
-        favoriteIds
-      );
-
-      // Vérifier les IDs qui ne correspondent à aucun film
-      const unknownIds = favoriteIds.filter(
-        id => !movies.some(movie => movie.id === id)
-      );
-
-      console.log(
-        'FAVORITES DEBUG - IDs inconnus :',
-        unknownIds
-      );
-
-      // Associer les IDs aux films du catalogue
-      const foundMovies = movies.filter(movie =>
-        favoriteIds.includes(movie.id)
-      );
-
-      this.favoriteMovies = [...foundMovies];
-
-      console.log(
-        'FAVORITES DEBUG - Films trouvés :',
-        this.favoriteMovies.map(movie => ({
-          id: movie.id,
-          title: movie.title,
-        }))
-      );
-
-      console.log(
-        'FAVORITES DEBUG - Nombre de films :',
-        this.favoriteMovies.length
-      );
-
-      console.log('========== FIN DEBUG ==========');
+      const [favoriteIds, catalog] = await Promise.all([
+        this.favoritesService.getFavoriteIds(),
+        this.movieService.getMovies(),
+      ]);
+      this.favoriteMovies = catalog.filter(movie => favoriteIds.includes(movie.id));
 
     } catch (error) {
 

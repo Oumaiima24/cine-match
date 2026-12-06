@@ -1,7 +1,6 @@
 import {
   ChangeDetectorRef,
   Component,
-  OnInit,
 } from '@angular/core';
 
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -9,6 +8,7 @@ import { IonContent, IonIcon } from '@ionic/angular';
 
 import { PlaylistService, Playlist } from './playlist.service';
 import { Movie, movies } from '../films/movie-catalog';
+import { MovieService } from '../films/movie.service';
 
 @Component({
   selector: 'app-playlist-detail-page',
@@ -21,7 +21,7 @@ import { Movie, movies } from '../films/movie-catalog';
   templateUrl: './playlist-detail.page.html',
   styleUrl: './playlist-detail.page.scss',
 })
-export class PlaylistDetailPage implements OnInit {
+export class PlaylistDetailPage {
 
   // Informations de la playlist
   playlist: Playlist | null = null;
@@ -45,6 +45,7 @@ export class PlaylistDetailPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private playlistService: PlaylistService,
+    private movieService: MovieService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -135,8 +136,7 @@ export class PlaylistDetailPage implements OnInit {
   }
   }
 
-  // Initialisation de la page
-  async ngOnInit(): Promise<void> {
+  async ionViewWillEnter(): Promise<void> {
     const playlistId = this.route.snapshot.paramMap.get('id');
 
     if (!playlistId) {
@@ -156,14 +156,17 @@ export class PlaylistDetailPage implements OnInit {
     this.cdr.detectChanges();
 
     try {
-      // Récupérer la playlist
-      this.playlist =
-        await this.playlistService.getPlaylistById(playlistId);
+      const [playlist, catalog] = await Promise.all([
+        this.playlistService.getPlaylistById(playlistId),
+        this.movieService.getMovies(),
+      ]);
+      this.playlist = playlist;
+      const moviesById = new Map(catalog.map(movie => [movie.id, movie]));
 
       // Retrouver les films dans le catalogue
       this.playlistMovies = this.playlist.movieIds
         .map((movieId) =>
-          movies.find((movie) => movie.id === movieId)
+          moviesById.get(movieId)
         )
         .filter((movie): movie is Movie => movie !== undefined);
 

@@ -44,6 +44,13 @@ export const routes: Routes = [
       import('./admin/add-movie.page').then((m) => m.AddMoviePage),
   },
 
+  {
+    path: 'admin/films/:id/modifier',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./admin/add-movie.page').then((m) => m.AddMoviePage),
+  },
+
   // Administration : gérer les utilisateurs
   {
     path: 'admin/utilisateurs',

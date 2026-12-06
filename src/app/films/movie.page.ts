@@ -5,12 +5,13 @@ import {
   Input,
 } from '@angular/core';
 
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
 
 import type { Movie } from './movie-catalog';
 import { MovieService } from './movie.service';
 import { FavoritesService } from '../favorites/favorites.service';
+import { AuthService } from '../auth/auth.service';
 
 @Component({
   host: { class: 'films-page' },
@@ -23,6 +24,9 @@ export class MoviePage {
 
   loading = true;
   loadError = false;
+  isAdmin = false;
+  deleting = false;
+  deleteError = '';
 
   isFavorite = false;
   isFavoriteLoading = false;
@@ -35,6 +39,8 @@ export class MoviePage {
   constructor(
     private movieService: MovieService,
     private favoritesService: FavoritesService,
+    private authService: AuthService,
+    private router: Router,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -47,7 +53,9 @@ export class MoviePage {
     this.isFavorite = false;
     this.favoriteMessage = '';
     this.isFavoriteLoading = false;
+  }
 
+  ionViewWillEnter(): void {
     void this.loadMovie();
   }
 
@@ -58,14 +66,20 @@ export class MoviePage {
 
     this.loading = true;
     this.loadError = false;
+    this.isAdmin = false;
+    this.deleteError = '';
 
     try {
-      const movie = await this.movieService.getMovie(movieId);
+      const [movie, isAdmin] = await Promise.all([
+        this.movieService.getMovie(movieId),
+        this.checkAdmin().catch(() => false),
+      ]);
 
       // Éviter d'afficher un ancien film si la route a changé
       if (request !== this.requestNumber) return;
 
       this.movie = movie;
+      this.isAdmin = isAdmin;
 
       if (movie) {
         await this.loadFavoriteState(movieId, request);
@@ -83,6 +97,37 @@ export class MoviePage {
         this.loading = false;
         this.cdr.detectChanges();
       }
+    }
+  }
+
+  private async checkAdmin(): Promise<boolean> {
+    const user = await this.authService.getCurrentUser();
+    return !!user && this.authService.isActiveAdmin(user.uid);
+  }
+
+  async deleteMovie(): Promise<void> {
+    const movie = this.movie;
+    if (!movie || !this.isAdmin || this.deleting) return;
+    if (!window.confirm(`Supprimer définitivement « ${movie.title} » du catalogue ?`)) return;
+
+    this.deleting = true;
+    this.deleteError = '';
+    try {
+      if (!(await this.checkAdmin())) {
+        this.isAdmin = false;
+        this.deleteError = 'La suppression est réservée aux administrateurs actifs.';
+        return;
+      }
+      await this.movieService.deleteMovie(movie.id);
+      if (this.movie?.id === movie.id) {
+        this.movie = undefined;
+        await this.router.navigate(['/films'], { replaceUrl: true });
+      }
+    } catch {
+      this.deleteError = 'Impossible de supprimer ce film. Vérifie ta connexion et tes droits administrateur.';
+    } finally {
+      this.deleting = false;
+      this.cdr.markForCheck();
     }
   }
 

@@ -54,6 +54,20 @@
             </div>
           </dl>
 
+          @if (isAdmin) {
+            <div class="movie-admin-actions" aria-label="Administration du film">
+              @if (!deleting) {
+                <a class="secondary-action" [routerLink]="['/admin/films', film.id, 'modifier']">Modifier le film</a>
+              }
+              <button class="secondary-action movie-delete" type="button" [disabled]="deleting" (click)="deleteMovie()">
+                {{ deleting ? 'Suppression…' : 'Supprimer le film' }}
+              </button>
+            </div>
+          }
+          @if (deleteError) {
+            <p class="favorite-message" role="alert">{{ deleteError }}</p>
+          }
+
           <!-- Bouton d'ajout et de suppression des favoris -->
           <button
             type="button"

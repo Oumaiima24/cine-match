@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon } from '@ionic/angular';
 import { MovieService } from '../films/movie.service';
 
@@ -31,16 +31,43 @@ function isHttpsUrl(value: string): boolean {
 export class AddMoviePage {
   form = emptyForm();
   saving = false;
+  loading = false;
+  movieId: string | null = null;
+  loadError = '';
   errorMessage = '';
 
   constructor(
     private movies: MovieService,
     private router: Router,
+    private route: ActivatedRoute,
     private changeDetector: ChangeDetectorRef,
   ) {}
 
+  async ionViewWillEnter(): Promise<void> {
+    this.movieId = this.route.snapshot.paramMap.get('id');
+    this.form = emptyForm();
+    this.errorMessage = '';
+    this.loadError = '';
+    if (!this.movieId) return;
+
+    this.loading = true;
+    try {
+      const movie = await this.movies.getMovie(this.movieId);
+      if (!movie) {
+        this.loadError = 'Ce film est introuvable.';
+        return;
+      }
+      this.form = { ...movie, genres: movie.genres.join(', '), cast: movie.cast.join(', ') };
+    } catch {
+      this.loadError = 'Impossible de charger le film. Réessaie.';
+    } finally {
+      this.loading = false;
+      this.changeDetector.markForCheck();
+    }
+  }
+
   async save(): Promise<void> {
-    if (this.saving) return;
+    if (this.saving || this.loading || this.loadError) return;
 
     const { year, minutes } = this.form;
     const title = this.form.title.trim();
@@ -73,9 +100,14 @@ export class AddMoviePage {
     }
 
     this.saving = true;
-    let movieId: string;
+    const movie = { title, year, minutes, director, genres, cast, synopsis, poster };
+    let movieId = this.movieId;
     try {
-      movieId = await this.movies.addMovie({ title, year, minutes, director, genres, cast, synopsis, poster });
+      if (movieId) {
+        await this.movies.updateMovie(movieId, movie);
+      } else {
+        movieId = await this.movies.addMovie(movie);
+      }
     } catch {
       this.errorMessage = 'Le film n’a pas été enregistré. Vérifie ta connexion et tes droits administrateur.';
       return;

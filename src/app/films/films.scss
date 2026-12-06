@@ -243,6 +243,23 @@
   }
 
   .primary-action,
+  .movie-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block: 16px;
+  }
+
+  .movie-admin-actions .movie-delete {
+    color: #ffb4ae;
+    border-color: currentColor;
+  }
+
+  .movie-admin-actions .movie-delete:disabled {
+    opacity: .65;
+    cursor: wait;
+  }
+
   .secondary-action,
   .back-link {
     display: inline-flex;

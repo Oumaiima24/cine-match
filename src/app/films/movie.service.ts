@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
-import { addDoc, collection, doc, getDocFromServer, getDocsFromServer } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDocFromServer, getDocsFromServer, updateDoc } from 'firebase/firestore';
 import type { DocumentData, DocumentSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import type { Movie } from './movie-catalog';
 
 const collectionName = 'movies';
+type EditableMovie = Omit<Movie, 'id' | 'order' | 'backdrop'>;
 
 function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
@@ -50,8 +51,16 @@ export class MovieService {
     return readMovie(snapshot);
   }
 
-  async addMovie(movie: Omit<Movie, 'id' | 'order'>): Promise<string> {
+  async addMovie(movie: EditableMovie): Promise<string> {
     const reference = await addDoc(collection(db, collectionName), movie);
     return reference.id;
+  }
+
+  async updateMovie(id: string, movie: EditableMovie): Promise<void> {
+    await updateDoc(doc(db, collectionName, id), movie);
+  }
+
+  async deleteMovie(id: string): Promise<void> {
+    await deleteDoc(doc(db, collectionName, id));
   }
 }
