@@ -1,0 +1,775 @@
+
+:host {
+  display: block;
+  color-scheme: dark;
+
+  --gold: #f5cb59;
+  --background-dark: #101419;
+  --surface: #191d26;
+  --text-primary: #f7f2e9;
+  --text-secondary: #b9bdc5;
+}
+
+/* ========================================
+   NAVBAR - STYLE CINÉMATCH
+======================================== */
+
+.matching-header {
+  background: #101419;
+  box-shadow: none;
+  border: none;
+
+  &::after {
+    display: none;
+  }
+
+  ion-toolbar {
+    --background: #101419;
+    --color: #f7f2e9;
+    --border-width: 0;
+    --min-height: 76px;
+    padding: 0;
+  }
+}
+
+.matching-navbar {
+  width: min(1120px, calc(100% - 48px));
+  min-height: 76px;
+  margin: 0 auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+/* Logo */
+
+.matching-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+
+  color: #f7f2e9;
+  text-decoration: none;
+
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+  white-space: nowrap;
+
+  transition: opacity 0.25s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid rgba(245, 203, 89, 0.65);
+    border-radius: 12px;
+
+    color: #f5cb59;
+    background: rgba(245, 203, 89, 0.07);
+
+    transition: transform 0.3s ease,
+                background 0.3s ease,
+                box-shadow 0.3s ease;
+
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+
+  &:hover .brand-icon {
+    transform: rotate(-7deg) scale(1.06);
+    background: rgba(245, 203, 89, 0.14);
+    box-shadow: 0 0 18px rgba(245, 203, 89, 0.13);
+  }
+
+  .brand-accent {
+    color: #f5cb59;
+  }
+}
+
+/* Bouton Accueil */
+
+.home-link {
+  min-height: 40px;
+  padding: 0 16px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border: 1px solid #393d47;
+  border-radius: 9px;
+
+  color: #f7f2e9;
+  background: #191d26;
+
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+
+  transition: all 0.25s ease;
+
+  ion-icon {
+    font-size: 17px;
+    transition: transform 0.25s ease;
+  }
+
+  &:hover {
+    color: #f5cb59;
+    border-color: #f5cb59;
+    background: rgba(245, 203, 89, 0.08);
+    transform: translateY(-2px);
+
+    ion-icon {
+      transform: translateX(-3px);
+    }
+  }
+}
+
+/* ========================================
+   PAGE
+======================================== */
+
+.matching-content {
+  --background: #101419;
+  color: #f7f2e9;
+}
+
+.matching-page {
+  width: min(1050px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 65px 0 35px;
+}
+
+/* ========================================
+   INTRODUCTION
+======================================== */
+
+.matching-intro {
+  margin-bottom: 62px;
+
+  .eyebrow {
+    margin: 0 0 18px;
+    color: #f5cb59;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  h1 {
+    margin: 0;
+
+    color: #f7f2e9;
+    font-family: Georgia, serif;
+
+    font-size: clamp(38px, 5vw, 58px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+
+    span {
+      color: #f5cb59;
+      font-style: italic;
+    }
+  }
+
+  .intro-description {
+    max-width: 550px;
+    margin-top: 19px;
+
+    color: #b9bdc5;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+}
+
+/* ========================================
+   SECTION MATCHING
+======================================== */
+
+.matching-results {
+  margin-bottom: 65px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  margin-bottom: 24px;
+
+  .eyebrow {
+    margin: 0 0 5px;
+    color: #f5cb59;
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  h2 {
+    margin: 0;
+
+    color: #f7f2e9;
+    font-family: Georgia, serif;
+
+    font-size: 25px;
+    font-weight: 600;
+  }
+
+  .section-description {
+    margin: 8px 0 0;
+    color: #b9bdc5;
+    font-size: 12px;
+  }
+}
+
+/* Actualiser */
+
+.refresh-button {
+  --color: #f5cb59;
+  --border-color: rgba(245, 203, 89, 0.6);
+  --border-radius: 9px;
+  --background: transparent;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+
+  transition: transform 0.25s ease;
+
+  &:hover {
+    --background: rgba(245, 203, 89, 0.09);
+    transform: translateY(-2px);
+  }
+}
+
+/* ========================================
+   CARTES MATCHING
+======================================== */
+
+.matches-list {
+  display: grid;
+  gap: 22px;
+}
+
+.match-card {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+
+  border: 1px solid #343945;
+  border-radius: 15px;
+
+  /* Même ambiance sombre que Playlists */
+  background: #191d26;
+
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.16);
+
+  transition:
+    transform 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+
+  /* Fine ligne dorée à gauche */
+
+  &::before {
+    content: '';
+
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 3px;
+
+    background: linear-gradient(
+      180deg,
+      #f5cb59,
+      rgba(245, 203, 89, 0.12)
+    );
+
+    transition: width 0.35s ease;
+  }
+
+  /* Animation au survol */
+
+  &:hover {
+    transform: translateY(-7px);
+
+    border-color: rgba(245, 203, 89, 0.65);
+
+    box-shadow:
+      0 18px 40px rgba(0, 0, 0, 0.30),
+      0 0 22px rgba(245, 203, 89, 0.07);
+  }
+
+  &:hover::before {
+    width: 5px;
+  }
+
+  ion-card-header {
+    padding: 25px 25px 20px;
+  }
+
+  ion-card-content {
+    padding: 0 25px 24px;
+  }
+}
+
+/* ========================================
+   PROFIL UTILISATEUR
+======================================== */
+
+.profile-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-avatar {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+
+  padding: 3px;
+
+  border: 1px solid #f5cb59;
+  background: #292d37;
+
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.35s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+}
+
+.match-card:hover .profile-avatar {
+  transform: scale(1.08);
+
+  box-shadow:
+    0 0 0 4px rgba(245, 203, 89, 0.09),
+    0 0 18px rgba(245, 203, 89, 0.18);
+}
+
+.avatar-fallback {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(245, 203, 89, 0.15);
+  color: #f5cb59;
+
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.profile-info {
+  min-width: 0;
+  flex: 1;
+
+  ion-card-title {
+    color: #f7f2e9;
+
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+  }
+
+  .match-subtitle {
+    margin: 6px 0 0;
+    color: #b9bdc5;
+    font-size: 11px;
+  }
+}
+
+/* ========================================
+   POURCENTAGE COMPATIBILITÉ
+======================================== */
+
+.compatibility {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(245, 203, 89, 0.4);
+  border-radius: 50%;
+
+  background: rgba(245, 203, 89, 0.06);
+
+  transition:
+    transform 0.35s ease,
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+
+  strong {
+    color: #f5cb59;
+    font-family: Georgia, serif;
+    font-size: 24px;
+  }
+
+  span {
+    color: #d4cba9;
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+}
+
+.match-card:hover .compatibility {
+  transform: scale(1.08);
+
+  background: rgba(245, 203, 89, 0.13);
+
+  box-shadow: 0 0 18px rgba(245, 203, 89, 0.12);
+}
+
+/* ========================================
+   FILMS ET GENRES PARTAGÉS
+======================================== */
+
+.match-section {
+  padding: 18px 0;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 12px;
+
+  ion-icon {
+    color: #f5cb59;
+    font-size: 18px;
+  }
+
+  h3 {
+    margin: 0;
+    color: #f7f2e9;
+    font-size: 13px;
+    font-weight: 750;
+  }
+}
+
+.chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.match-section ion-chip {
+  --background: #292e38;
+  --color: #e9e6df;
+
+  margin: 0;
+
+  border: 1px solid #3b414d;
+  border-radius: 7px;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+
+    --background: #353a46;
+
+    border-color: rgba(245, 203, 89, 0.55);
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.no-data {
+  color: #b9bdc5;
+  font-size: 12px;
+}
+
+/* ========================================
+   CHARGEMENT / ERREUR / AUCUN RÉSULTAT
+======================================== */
+
+.matching-state {
+  min-height: 250px;
+  padding: 35px 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  border: 1px solid #343945;
+  border-radius: 15px;
+
+  background: #191d26;
+
+  ion-spinner {
+    width: 35px;
+    height: 35px;
+    color: #f5cb59;
+  }
+
+  > ion-icon {
+    color: #f5cb59;
+    font-size: 38px;
+  }
+
+  h3 {
+    margin: 15px 0 5px;
+
+    color: #f7f2e9;
+    font-family: Georgia, serif;
+    font-size: 22px;
+  }
+
+  p {
+    max-width: 390px;
+
+    color: #b9bdc5;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  ion-button {
+    --background: #f5cb59;
+    --color: #171717;
+    --border-radius: 8px;
+
+    font-weight: 700;
+  }
+}
+
+/* État vide */
+
+.empty-icon {
+  width: 65px;
+  height: 65px;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(245, 203, 89, 0.4);
+  border-radius: 50%;
+
+  background: rgba(245, 203, 89, 0.07);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+
+  ion-icon {
+    color: #f5cb59;
+    font-size: 30px;
+  }
+}
+
+.empty-state:hover .empty-icon {
+  transform: scale(1.08) rotate(-5deg);
+  box-shadow: 0 0 20px rgba(245, 203, 89, 0.13);
+}
+
+.empty-state .eyebrow {
+  margin-top: 22px;
+
+  color: #f5cb59;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.empty-state .empty-action {
+  margin-top: 12px;
+}
+
+/* ========================================
+   FOOTER
+======================================== */
+
+.matching-footer {
+  padding: 25px 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  border: none;
+
+  span {
+    color: #f5cb59;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  p {
+    margin: 0;
+
+    color: #777d89;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 600px) {
+  .matching-navbar {
+    width: calc(100% - 32px);
+    min-height: 66px;
+  }
+
+  .matching-header ion-toolbar {
+    --min-height: 66px;
+  }
+
+  .matching-brand {
+    font-size: 18px;
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+  .home-link {
+    min-height: 36px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+
+  .matching-page {
+    width: calc(100% - 32px);
+    padding-top: 42px;
+  }
+
+  .matching-intro {
+    margin-bottom: 45px;
+  }
+
+  .section-heading {
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .refresh-button {
+    font-size: 9px;
+  }
+
+  .match-card {
+    ion-card-header {
+      padding: 19px 17px;
+    }
+
+    ion-card-content {
+      padding: 0 17px 20px;
+    }
+  }
+
+  .profile-avatar {
+    width: 52px;
+    height: 52px;
+  }
+
+  .profile-info ion-card-title {
+    font-size: 16px;
+  }
+
+  .compatibility {
+    width: 62px;
+    height: 62px;
+
+    strong {
+      font-size: 20px;
+    }
+
+    span {
+      font-size: 7px;
+    }
+  }
+
+  .matching-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ========================================
+   APPAREILS SANS SURVOL
+======================================== */
+
+@media (hover: none) {
+  .match-card:hover {
+    transform: none;
+  }
+
+  .match-card:hover .profile-avatar,
+  .match-card:hover .compatibility {
+    transform: none;
+  }
+
+  .match-section ion-chip:hover {
+    transform: none;
+  }
+}
+
+/* Respect des préférences d'accessibilité */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -7,6 +7,17 @@ import {
   IonIcon,
 } from '@ionic/angular';
 
+import { addIcons } from 'ionicons';
+
+import {
+  filmOutline,
+  heartOutline,
+  arrowForwardOutline,
+  arrowBackOutline,
+  peopleOutline,
+  sparklesOutline,
+} from 'ionicons/icons';
+
 import { AuthService } from '../auth/auth.service';
 import { Movie, movies } from '../films/movie-catalog';
 
@@ -28,7 +39,18 @@ export class HomePage {
     private authService: AuthService,
     private router: Router,
     private changeDetector: ChangeDetectorRef
-  ) {}
+  ) {
+
+    // Enregistrer les icônes Ionic utilisées sur la page
+    addIcons({
+      filmOutline,
+      heartOutline,
+      arrowForwardOutline,
+      arrowBackOutline,
+      peopleOutline,
+      sparklesOutline,
+    });
+  }
 
   // Vérifier le rôle de l'utilisateur à chaque entrée sur la page
   async ionViewWillEnter(): Promise<void> {
@@ -84,6 +106,3 @@ export class HomePage {
     }
   }
 }
-
-
-
