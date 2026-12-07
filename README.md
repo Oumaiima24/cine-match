@@ -1,45 +1,68 @@
 # CinéMatch
 
-```powershell
+CinéMatch est une application mobile et web de découverte de films, réalisée
+en équipe dans le cadre du mini-projet de développement mobile. Elle permet
+d’explorer un catalogue, de créer des playlists et de trouver des utilisateurs
+qui ont des goûts cinéma similaires.
+
+## Fonctionnalités
+
+- **Compte et profil** — inscription, connexion et modification du profil,
+  avec une photo prise depuis la caméra ou choisie dans la galerie.
+- **Catalogue** — carrousel des films à l’affiche, recherche, filtres par genre
+  et fiches détaillées.
+- **Favoris et playlists** — sauvegarde des films favoris et création de
+  playlists personnalisées.
+- **Matching** — comparaison des favoris entre utilisateurs actifs.
+- **Administration** — ajout, modification et suppression de films,
+  ainsi que désactivation d’un compte utilisateur.
+
+## Technologies
+
+Ionic, Angular, TypeScript, Capacitor, Firebase Authentication et Cloud Firestore.
+
+## Lancer le projet
+
+Le projet se lance depuis la branche principale `main`. La branche `integration-local` conserve la version intégrée.
+Le lancement a été testé avec Node.js 24.
+
+```bash
+git clone https://github.com/Oumaiima24/cine-match.git
+cd cine-match
 npm ci
 npm start
 ```
 
-Ouvre `http://localhost:4200/films` pour afficher le catalogue. L’application utilise la configuration Firebase déjà présente dans le projet.
+Ouvrir [le catalogue](http://localhost:4200/films) dans le navigateur.
+Laisser le terminal ouvert pendant l’utilisation.
 
-## Films dans Firestore
+## Calcul du matching
 
-La collection `movies` contient un document par film. L’identifiant du document, par exemple `dune`, sert à la route `/films/dune` et aux références des favoris.
+Le score combine quatre critères.
 
-| Champ | Type |
+| Critère | Poids |
+| --- | ---: |
+| Films favoris en commun | 40 % |
+| Genres en commun | 30 % |
+| Acteurs en commun | 20 % |
+| Proximité des années de sortie | 10 % |
+
+Seuls les profils dont le score dépasse **75 %** sont affichés.
+Le calcul utilise **Mes favoris**.
+
+## Scénario de démonstration
+
+1. Se connecter avec deux comptes utilisateur distincts et ajouter
+   **Interstellar** et **Dune** aux favoris des deux comptes.
+2. Ouvrir **Matching** et vérifier que l’autre compte apparaît.
+3. Créer une playlist et y ajouter un film avec le bouton **+** du catalogue.
+4. Avec un compte admin, ajouter un film de test, modifier sa fiche,
+   puis le supprimer.
+
+## Répartition du travail
+
+| Membre | Partie principale |
 | --- | --- |
-| `title`, `director`, `synopsis`, `poster` | Chaîne |
-| `year`, `minutes` | Nombre |
-| `genres`, `cast` | Tableau de chaînes |
-| `backdrop` | URL de l’image de fond, facultative |
-| `order` | Nombre, facultatif. Les films sans ordre apparaissent ensuite par titre. |
-
-### Importer les huit films de départ
-
-Depuis la racine du projet, avec Node.js 24 et une session Google Cloud autorisée à créer des documents Firestore dans le projet de l’équipe :
-
-```powershell
-gcloud auth application-default login
-gcloud auth application-default print-access-token | node scripts/seed-movies.mjs cine-match-94149
-```
-
-Le script crée les documents manquants. Un film déjà présent garde ses données. Les pages du catalogue lisent la collection et les fiches lisent leur document par identifiant. Actualise le catalogue pour vérifier qu’un film ajouté à la collection apparaît et que sa fiche s’ouvre.
-
-### Ajouter un film avec un compte administrateur
-
-Depuis l’accueil, **Ajouter un film** ouvre le formulaire pour un compte actif dont le document `users/{uid}` contient `role: "admin"`. Le responsable Firebase attribue ce rôle dans la console Firestore. Un utilisateur peut modifier ses informations personnelles depuis l’application. Son rôle et son statut sont protégés par les règles.
-
-Les règles sont dans `firestore.rules`. Avant de les publier depuis la console Firebase, compare-les aux règles déjà partagées avec l’équipe et intègre les autres collections si nécessaire. Une règle générale qui autorise l’écriture sur tous les documents doit être retirée de la collection `movies` et des profils `users`, car les autorisations qui se recoupent s’additionnent.
-
-Pour tester, connecte-toi avec un compte administrateur actif. Enregistre un film et vérifie que sa fiche s’ouvre, puis retourne au catalogue. Avec un compte standard, le bouton est masqué et la route `/admin/films/nouveau` renvoie vers l’accueil.
-
-### Désactiver un compte
-
-Sur l’accueil d’un administrateur actif, ouvre **Gérer les utilisateurs**, sélectionne **Désactiver** puis confirme. L’application change uniquement `users/{uid}.active` à `false`. Un administrateur peut désactiver un autre compte. Son propre compte reste accessible pour éviter une désactivation accidentelle.
-
-Un compte désactivé perd l’accès à son espace à la connexion ou dès que l’application reçoit son nouveau statut depuis Firestore. Le catalogue public reste accessible. Les profils, les photos et les favoris restent enregistrés. Le matching devra filtrer les comptes dont `active` vaut `false`.
+| Fatma Hmissi | Authentification, inscription et profil |
+| Oumaima Ben Ammar | Catalogue, carrousel et administration |
+| Rihab Ben Maiz | Favoris, playlists et matching |
